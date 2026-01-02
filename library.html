@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SVIST | Premium Library</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --primary: #ff6b00; --bg: #f8fafc; --sidebar-width: 260px; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        body { background: var(--bg); color: #1e293b; display: flex; min-height: 100vh; overflow-x: hidden; }
+
+        /* --- SIDEBAR --- */
+        .sidebar { width: var(--sidebar-width); background: #ffffff; height: 100vh; position: fixed; left: 0; top: 0; padding: 30px 20px; border-right: 1px solid #e2e8f0; display: flex; flex-direction: column; z-index: 1000; }
+        .logo-box { margin-bottom: 30px; border-left: 5px solid var(--primary); padding-left: 15px; }
+        .logo-box h2 { font-weight: 800; font-size: 1.1rem; line-height: 1.2; text-transform: uppercase; }
+        .nav-link { display: flex; align-items: center; padding: 11px 15px; color: #64748b; text-decoration: none; border-radius: 10px; margin-bottom: 5px; font-weight: 600; font-size: 0.85rem; transition: 0.2s; }
+        .nav-link i { margin-right: 12px; font-size: 1rem; width: 20px; text-align: center; }
+        .nav-link:hover, .nav-link.active { background: #fff4ed; color: var(--primary); }
+        .logout-btn { margin-top: auto; color: #ef4444; cursor: pointer; font-weight: 700; padding: 12px 15px; display: flex; align-items: center; text-decoration: none; font-size: 0.9rem; }
+
+        /* --- CONTENT --- */
+        .main-wrapper { margin-left: var(--sidebar-width); width: calc(100% - var(--sidebar-width)); padding: 40px; }
+        .lib-tabs { display: flex; gap: 40px; border-bottom: 2px solid #edf2f7; margin-bottom: 30px; }
+        .tab-item { padding: 15px 5px; cursor: pointer; font-weight: 700; color: #94a3b8; position: relative; font-size: 0.95rem; }
+        .tab-item.active { color: var(--primary); }
+        .tab-item.active::after { content: ""; position: absolute; bottom: -2px; left: 0; width: 100%; height: 3px; background: var(--primary); border-radius: 10px; }
+
+        .search-box { background: #fff; padding: 15px 25px; border-radius: 18px; display: flex; align-items: center; box-shadow: 0 10px 30px rgba(0,0,0,0.02); margin-bottom: 35px; border: 1px solid #f1f5f9; }
+        .search-box input { border: none; outline: none; width: 100%; margin-left: 15px; font-size: 1rem; }
+        
+        .section-view { display: none; animation: fadeIn 0.3s ease; }
+        .section-view.active { display: block; }
+
+        .subject-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 25px; }
+        .subject-card { background: #fff; padding: 35px 20px; border-radius: 25px; text-align: center; border: 1px solid #f1f5f9; transition: 0.3s; cursor: pointer; }
+        .subject-card:hover { transform: translateY(-5px); border-color: var(--primary); box-shadow: 0 10px 25px rgba(255,107,0,0.08); }
+        .icon-circle { width: 60px; height: 60px; background: #fff4ed; border-radius: 18px; display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; }
+        .icon-circle i { font-size: 1.8rem; color: var(--primary); }
+
+        .book-list-container { background: #fff; border-radius: 25px; padding: 10px; margin-top: 20px; border: 1px solid #f1f5f9; }
+        .book-item { display: flex; justify-content: space-between; align-items: center; padding: 20px; border-bottom: 1px solid #f8fafc; }
+        .read-btn { background: var(--primary); color: white; text-decoration: none; padding: 10px 20px; border-radius: 10px; font-weight: 700; font-size: 0.85rem; }
+        .back-btn { color: var(--primary); font-weight: 800; cursor: pointer; margin-bottom: 25px; display: inline-flex; align-items: center; gap: 8px; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo-box"><h2>SWAMI<br><span style="color:var(--primary)">VIVEKANANDA</span><br>INSTITUTE</h2></div>
+        <a href="home.html" class="nav-link"><i class="fa-solid fa-house"></i> HOME</a>
+        <a href="library.html" class="nav-link active"><i class="fa-solid fa-book"></i> LIBRARY</a>
+        <a href="course.html" class="nav-link"><i class="fa-solid fa-graduation-cap"></i> COURSE</a>
+        <a href="store.html" class="nav-link"><i class="fa-solid fa-bag-shopping"></i> STORE</a>
+        <a href="test.html" class="nav-link"><i class="fa-solid fa-file-lines"></i> TEST</a>
+        <a href="daily_quiz.html" class="nav-link"><i class="fa-solid fa-stopwatch"></i> DAILY QUIZ</a>
+        <a href="result.html" class="nav-link"><i class="fa-solid fa-chart-simple"></i> RESULT</a>
+        <a href="complaint.html" class="nav-link"><i class="fa-solid fa-circle-exclamation"></i> COMPLAINT</a>
+        <a onclick="logout()" class="logout-btn"><i class="fa-solid fa-right-from-bracket"></i> LOGOUT</a>
+    </div>
+
+    <div class="main-wrapper">
+        <div class="lib-tabs">
+            <div class="tab-item active" onclick="switchMainTab(this, 'BOOKS')">BOOKS</div>
+            <div class="tab-item" onclick="switchMainTab(this, 'NOTES')">NOTES</div>
+            <div class="tab-item" onclick="switchMainTab(this, 'FAVOURITES')">FAVOURITES</div>
+        </div>
+
+        <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass" style="color:#94a3b8;"></i>
+            <input type="text" id="libSearch" placeholder="Search title..." onkeyup="filterBooks()">
+        </div>
+
+        <div id="subject-view" class="section-view active">
+            <h3 id="view-title" style="margin-bottom:25px; font-weight:800;">SELECT SUBJECT</h3>
+            <div class="subject-grid" id="main-grid"></div>
+        </div>
+
+        <div id="list-view" class="section-view">
+            <div class="back-btn" onclick="goBack()"><i class="fa-solid fa-arrow-left"></i> BACK</div>
+            <h3 id="list-title" style="margin-bottom:20px; font-weight:800;">AVAILABLE CONTENT</h3>
+            <div class="book-list-container" id="book-results"></div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyAtEfSEGXmgY5JdcKDuCAxSI4GnEsla39Q",
+            authDomain: "mypremiumedtech-86e95.firebaseapp.com",
+            projectId: "mypremiumedtech-86e95",
+            storageBucket: "mypremiumedtech-86e95.firebasestorage.app",
+            messagingSenderId: "973359933968",
+            appId: "1:973359933968:web:f7a651200918ee03737895"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        let currentTab = 'BOOKS';
+        const subjects = {
+            'BOOKS': [
+                { name: 'HISTORY', icon: 'fa-landmark-dome' },
+                { name: 'MATHS', icon: 'fa-calculator' },
+                { name: 'HINDI', icon: 'fa-language' },
+                { name: 'GK', icon: 'fa-globe' },
+                { name: 'REASONING', icon: 'fa-brain' }
+            ],
+            'NOTES': [
+                { name: 'HISTORY', icon: 'fa-landmark-dome' },
+                { name: 'MATHS', icon: 'fa-calculator' },
+                { name: 'HINDI', icon: 'fa-language' },
+                { name: 'GK', icon: 'fa-globe' },
+                { name: 'REASONING', icon: 'fa-brain' }
+            ]
+        };
+
+        function renderSubjects() {
+            const grid = document.getElementById('main-grid');
+            grid.innerHTML = '';
+            if(currentTab === 'FAVOURITES') {
+                grid.innerHTML = '<p style="text-align:center; width:100%; color:#94a3b8;">No favourites yet.</p>';
+                return;
+            }
+            subjects[currentTab].forEach(sub => {
+                grid.innerHTML += `
+                    <div class="subject-card" onclick="loadContent('${sub.name}')">
+                        <div class="icon-circle"><i class="fa-solid ${sub.icon}"></i></div>
+                        <h4>${sub.name}</h4>
+                    </div>`;
+            });
+        }
+
+        async function loadContent(subjectName) {
+            document.getElementById('subject-view').classList.remove('active');
+            document.getElementById('list-view').classList.add('active');
+            document.getElementById('list-title').innerText = `${subjectName} ${currentTab}`;
+            
+            const results = document.getElementById('book-results');
+            results.innerHTML = '<p style="padding:20px; text-align:center;">Loading...</p>';
+
+            try {
+                // Bina orderBy ke query (Taki index error na aaye)
+                const snap = await db.collection("library")
+                    .where("category", "==", currentTab)
+                    .where("subject", "==", subjectName)
+                    .get();
+
+                results.innerHTML = '';
+                if(snap.empty) {
+                    results.innerHTML = '<p style="padding:30px; text-align:center; color:#94a3b8;">No material available yet.</p>';
+                    return;
+                }
+
+                // JS se sorting
+                let docs = [];
+                snap.forEach(d => docs.push(d.data()));
+                docs.sort((a, b) => (b.timestamp?.seconds || 0) - (a.timestamp?.seconds || 0));
+
+                docs.forEach(data => {
+                    results.innerHTML += `
+                        <div class="book-item">
+                            <div>
+                                <h4 style="font-weight:700;">${data.title}</h4>
+                                <p style="color:#94a3b8; font-size:0.8rem;">Premium Study Material</p>
+                            </div>
+                            <a href="${data.pdfUrl}" target="_blank" class="read-btn">READ NOW</a>
+                        </div>`;
+                });
+            } catch (e) {
+                results.innerHTML = '<p style="color:red; text-align:center;">Connection Error!</p>';
+            }
+        }
+
+        function switchMainTab(el, tab) {
+            document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+            el.classList.add('active');
+            currentTab = tab;
+            goBack();
+            renderSubjects();
+        }
+
+        function filterBooks() {
+            const val = document.getElementById('libSearch').value.toLowerCase();
+            document.querySelectorAll('.book-item').forEach(item => {
+                const text = item.querySelector('h4').innerText.toLowerCase();
+                item.style.display = text.includes(val) ? 'flex' : 'none';
+            });
+        }
+
+        function goBack() {
+            document.getElementById('subject-view').classList.add('active');
+            document.getElementById('list-view').classList.remove('active');
+        }
+
+        function logout() { firebase.auth().signOut().then(() => window.location.href = "index.html"); }
+
+        window.onload = renderSubjects;
+    </script>
+</body>
+</html>

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SVI Admin | Dashboard</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+    <style>
+        :root { 
+            --primary: #ff6b00; 
+            --bg: #f4f7fe; 
+            --sidebar-w: 280px;
+            --card-shadow: 0 15px 35px rgba(0,0,0,0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        body { background: var(--bg); display: flex; overflow-x: hidden; }
+
+        /* --- SIDEBAR --- */
+        .sidebar { 
+            width: var(--sidebar-w); background: white; height: 100vh; position: fixed; 
+            padding: 30px 20px; border-right: 1px solid #e0e0e0; display: flex; flex-direction: column;
+            overflow-y: auto;
+        }
+        .logo-section { margin-bottom: 30px; border-left: 5px solid var(--primary); padding-left: 15px; }
+        .logo-section h2 { font-size: 1.1rem; color: #1a1a1a; font-weight: 800; text-transform: uppercase; }
+
+        .menu-label { font-size: 0.65rem; color: #94a3b8; font-weight: 800; margin: 15px 0 8px 10px; text-transform: uppercase; letter-spacing: 1px; }
+        .nav-item { 
+            display: flex; align-items: center; padding: 12px 18px; color: #64748b; 
+            text-decoration: none; border-radius: 12px; margin-bottom: 4px; font-weight: 600; transition: 0.3s;
+            font-size: 0.95rem;
+        }
+        .nav-item:hover, .nav-item.active { background: #fff1e6; color: var(--primary); }
+        .nav-item i { margin-right: 15px; width: 20px; text-align: center; font-size: 1.1rem; }
+
+        /* --- MAIN AREA --- */
+        .main-container { margin-left: var(--sidebar-w); width: calc(100% - var(--sidebar-w)); padding: 40px 60px; }
+
+        .welcome-header { margin-bottom: 30px; }
+        .welcome-header h1 { font-size: 2.2rem; color: #1e293b; font-weight: 800; }
+        .welcome-header span { color: var(--primary); }
+        .welcome-header p { color: #64748b; margin-top: 5px; font-size: 1rem; }
+
+        /* --- STATS GRID --- */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 25px; margin-top: 20px; }
+        .stat-card { 
+            background: white; border-radius: 24px; padding: 30px; 
+            box-shadow: var(--card-shadow); border: 1px solid rgba(255, 255, 255, 0.8);
+            transition: 0.4s; position: relative;
+        }
+        .clickable:hover { transform: translateY(-10px); cursor: pointer; border: 1px solid var(--primary); }
+        .stat-card h3 { font-size: 0.85rem; color: #94a3b8; font-weight: 700; margin-bottom: 12px; text-transform: uppercase; }
+        .stat-card .value { font-size: 2.6rem; font-weight: 800; color: #1e293b; }
+        .stat-card .icon-bg {
+            position: absolute; right: 25px; top: 25px; font-size: 1.5rem; 
+            background: #f8fafc; width: 50px; height: 50px; display: flex; 
+            align-items: center; justify-content: center; border-radius: 14px;
+        }
+
+        /* --- NOTIFICATION & UPI BOX --- */
+        .control-box {
+            background: white; border-radius: 24px; padding: 25px; margin-top: 30px;
+            box-shadow: var(--card-shadow); border-left: 6px solid var(--primary);
+        }
+        .control-box h3 { font-size: 1rem; color: #1e293b; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+        .input-group { display: flex; gap: 15px; }
+        .input-group input { 
+            flex: 1; padding: 14px; border: 1px solid #e2e8f0; border-radius: 12px; 
+            font-size: 1rem; outline: none; transition: 0.3s;
+        }
+        .btn-action { 
+            background: var(--primary); color: white; border: none; padding: 0 30px; 
+            border-radius: 12px; font-weight: 700; cursor: pointer; transition: 0.3s;
+        }
+        .btn-action:hover { background: #e66000; transform: scale(1.02); }
+
+        /* --- ACTION BANNER --- */
+        .action-banner { 
+            margin-top: 40px; background: #1e293b; padding: 40px; border-radius: 28px; 
+            display: flex; justify-content: space-between; align-items: center; color: white;
+            box-shadow: 0 20px 40px rgba(30, 41, 59, 0.2);
+        }
+        .btn-go { 
+            background: var(--primary); color: white; text-decoration: none; 
+            padding: 16px 32px; border-radius: 14px; font-weight: 800; transition: 0.3s;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo-section"><h2>SVI ADMIN<br><span style="color:var(--primary)">CONTROL CENTER</span></h2></div>
+        
+        <div class="menu-label">Main Management</div>
+        <a href="admin_index.html" class="nav-item active"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+        <a href="admin_students.html" class="nav-item"><i class="fa-solid fa-users"></i> Students List</a>
+
+        <div class="menu-label">Content Control</div>
+        <a href="admin_library.html" class="nav-item"><i class="fa-solid fa-book-open"></i> Manage Library</a>
+        <a href="admin_courses.html" class="nav-item"><i class="fa-solid fa-play"></i> Batches & Videos</a>
+        <a href="admin_store.html" class="nav-item"><i class="fa-solid fa-store"></i> Digital Store</a>
+
+        <div class="menu-label">Examination</div>
+        <a href="admin_tests.html" class="nav-item"><i class="fa-solid fa-file-lines"></i> Test Series</a>
+        <a href="admin_quiz.html" class="nav-item"><i class="fa-solid fa-stopwatch"></i> Daily Quiz</a>
+        <a href="admin_results.html" class="nav-item"><i class="fa-solid fa-poll-h"></i> View Results</a>
+        
+        <div class="menu-label">Support</div>
+        <a href="admin_complaints.html" class="nav-item"><i class="fa-solid fa-headset"></i> Support Center</a>
+    </div>
+
+    <div class="main-container">
+        <div class="welcome-header">
+            <h1>Welcome, <span>Prashant</span> 👋</h1>
+            <p>Monitor and manage your entire student portal from this central dashboard.</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="icon-bg"><i class="fa-solid fa-user-graduate" style="color:#3b82f6"></i></div>
+                <h3>Total Students</h3>
+                <div class="value" id="total-students">0</div>
+            </div>
+
+            <div class="stat-card clickable" onclick="window.location.href='admin_payments.html'">
+                <div class="icon-bg"><i class="fa-solid fa-wallet" style="color:var(--primary)"></i></div>
+                <h3>Payment Requests</h3>
+                <div class="value" id="pending-payments">00</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="icon-bg"><i class="fa-solid fa-bolt" style="color:#f59e0b"></i></div>
+                <h3>Today's Quizzes</h3>
+                <div class="value">04</div>
+            </div>
+
+            <div class="stat-card clickable" onclick="window.location.href='admin_complaints.html'">
+                <div class="icon-bg"><i class="fa-solid fa-circle-exclamation" style="color:#ef4444"></i></div>
+                <h3>Pending Issues</h3>
+                <div class="value" id="pending-issues" style="color: #ef4444;">0</div>
+            </div>
+        </div>
+
+        <div class="control-box" style="border-left-color: #3b82f6;">
+            <h3><i class="fa-solid fa-bullhorn" style="color:#3b82f6"></i> Send Live Notification</h3>
+            <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 10px;">This will pop up on every student's home screen instantly.</p>
+            <div class="input-group">
+                <input type="text" id="noticeText" placeholder="Example: New Mock Test is Live! Check now.">
+                <button onclick="sendNotice()" class="btn-action" style="background:#3b82f6">SEND ALERT</button>
+            </div>
+        </div>
+
+        <div class="control-box">
+            <h3><i class="fa-solid fa-qrcode" style="color:var(--primary)"></i> Update Payment UPI ID</h3>
+            <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 10px;">Current QR ID for Students. Enter your ID and click Update.</p>
+            <div class="input-group">
+                <input type="text" id="admin-upi-input" placeholder="Enter your UPI ID">
+                <button onclick="saveUPI()" class="btn-action">UPDATE ID</button>
+            </div>
+        </div>
+
+        <div class="action-banner">
+            <div class="action-text">
+                <h2>Ready to upload new content?</h2>
+                <p>Add new books, notes, or video lectures to keep your students engaged.</p>
+            </div>
+            <a href="admin_library.html" class="btn-go">GO TO LIBRARY</a>
+        </div>
+    </div>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyAtEfSEGXmgY5JdcKDuCAxSI4GnEsla39Q",
+            authDomain: "mypremiumedtech-86e95.firebaseapp.com",
+            projectId: "mypremiumedtech-86e95",
+            storageBucket: "mypremiumedtech-86e95.firebasestorage.app",
+            messagingSenderId: "973359933968",
+            appId: "1:973359933968:web:f7a651200918ee03737895"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // --- 1. Notification Function ---
+        async function sendNotice() {
+            const text = document.getElementById('noticeText').value.trim();
+            if(!text) return alert("Please type a message first!");
+            
+            try {
+                await db.collection("notifications").doc("latest").set({
+                    message: text,
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                alert("🔥 Success! Notification sent to all students.");
+                document.getElementById('noticeText').value = "";
+            } catch(e) { alert("Error: " + e.message); }
+        }
+
+        // --- 2. Load UPI ID ---
+        db.collection("settings").doc("payment").onSnapshot(doc => {
+            if(doc.exists && doc.data().upiId) {
+                document.getElementById('admin-upi-input').value = doc.data().upiId;
+            }
+        });
+
+        // --- 3. Save UPI ID ---
+        async function saveUPI() {
+            const upi = document.getElementById('admin-upi-input').value.trim();
+            if(!upi) return alert("Enter valid UPI ID");
+            try {
+                await db.collection("settings").doc("payment").set({ 
+                    upiId: upi,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                alert("UPI Updated!");
+            } catch(e) { alert("Error: " + e.message); }
+        }
+
+        // --- 4. Counts ---
+        db.collection("course_requests").where("status", "==", "pending").onSnapshot(snap => {
+            document.getElementById('pending-payments').innerText = snap.size.toString().padStart(2, '0');
+        });
+
+        db.collection("students").onSnapshot(snap => {
+            document.getElementById('total-students').innerText = snap.size.toLocaleString();
+        });
+
+        db.collection("complaints").where("status", "==", "Pending").onSnapshot(snap => {
+            document.getElementById('pending-issues').innerText = snap.size;
+        });
+    </script>
+</body>
+</html>

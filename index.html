@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SVI | Welcome Student</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #ff6b00; --dark: #0f2027; --glass: rgba(255, 255, 255, 0.1); }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background: var(--dark); color: white; display: flex; justify-content: center; padding: 50px 0; min-height: 100vh; align-items: center; }
+        .auth-container { background: var(--glass); backdrop-filter: blur(15px); padding: 40px; border-radius: 25px; width: 450px; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 20px 50px rgba(0,0,0,0.5); text-align: center; }
+        .logo-title { font-size: 1.5rem; font-weight: 800; color: var(--primary); margin-bottom: 25px; line-height: 1.2; }
+        input, select { width: 100%; padding: 12px; border-radius: 10px; border: none; background: rgba(0,0,0,0.3); color: white; margin-top: 10px; outline: none; transition: 0.3s; border: 1px solid transparent; }
+        input:focus { border: 1px solid var(--primary); }
+        .btn { width: 100%; padding: 15px; background: var(--primary); color: white; border: none; border-radius: 12px; font-weight: 600; cursor: pointer; transition: 0.3s; margin-top: 20px; text-transform: uppercase; }
+        .btn:hover { box-shadow: 0 0 20px rgba(255,107,0,0.4); }
+        .toggle-btn { margin-top: 20px; font-size: 0.85rem; cursor: pointer; color: var(--primary); text-decoration: underline; }
+        #registration-fields { display: none; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="logo-title">SWAMI VIVEKANANDA<br>INSTITUTE</div>
+        <h4 id="auth-title">STUDENT SIGN-IN</h4>
+        <input type="email" id="email" placeholder="EMAIL ADDRESS">
+        <input type="password" id="pass" placeholder="PASSWORD">
+        
+        <div id="registration-fields">
+            <input type="text" id="name" placeholder="FULL NAME">
+            <input type="text" id="fname" placeholder="FATHER'S NAME">
+            <div style="display: flex; gap: 10px;">
+                <input type="number" id="age" placeholder="AGE" style="flex:1">
+                <select id="gender" style="flex:1">
+                    <option value="Male">MALE</option>
+                    <option value="Female">FEMALE</option>
+                </select>
+            </div>
+            <input type="tel" id="mobile" placeholder="MOBILE NUMBER">
+        </div>
+
+        <button class="btn" id="main-btn" onclick="handleAuth()">SIGN IN NOW</button>
+        <p class="toggle-btn" id="toggle-link" onclick="toggleView()">Don't have an account? Register Here</p>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+
+    <script>
+        const firebaseConfig = { 
+            apiKey: "AIzaSyAtEfSEGXmgY5JdcKDuCAxSI4GnEsla39Q", 
+            authDomain: "mypremiumedtech-86e95.firebaseapp.com", 
+            projectId: "mypremiumedtech-86e95" 
+        };
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        let isLogin = true;
+
+        function toggleView() {
+            isLogin = !isLogin;
+            document.getElementById('registration-fields').style.display = isLogin ? 'none' : 'block';
+            document.getElementById('auth-title').innerText = isLogin ? "STUDENT SIGN-IN" : "NEW REGISTRATION";
+            document.getElementById('main-btn').innerText = isLogin ? "SIGN IN NOW" : "REGISTER NOW";
+            document.getElementById('toggle-link').innerText = isLogin ? "Don't have an account? Register Here" : "Already have an account? Login Here";
+        }
+
+        function handleAuth() {
+            const email = document.getElementById('email').value;
+            const pass = document.getElementById('pass').value;
+
+            if (isLogin) {
+                // Login Logic
+                auth.signInWithEmailAndPassword(email, pass).then((res) => {
+                    db.collection("students").doc(res.user.uid).get().then((doc) => {
+                        if (doc.exists) {
+                            // Saving to Session Storage
+                            sessionStorage.setItem("userName", doc.data().name);
+                            sessionStorage.setItem("userEmail", email);
+                            // 🔥 Redirecting to Home instead of Course
+                            window.location.href = "home.html";
+                        }
+                    });
+                }).catch(e => alert("Login Error: " + e.message));
+            } else {
+                // Registration Logic
+                const name = document.getElementById('name').value;
+                if(!name) return alert("Please enter your name");
+
+                auth.createUserWithEmailAndPassword(email, pass).then((res) => {
+                    db.collection("students").doc(res.user.uid).set({
+                        name: name,
+                        fatherName: document.getElementById('fname').value,
+                        age: document.getElementById('age').value,
+                        gender: document.getElementById('gender').value,
+                        mobile: document.getElementById('mobile').value,
+                        email: email,
+                        joinedAt: firebase.firestore.FieldValue.serverTimestamp()
+                    }).then(() => { 
+                        alert("Registration Success! Please login now."); 
+                        location.reload(); 
+                    });
+                }).catch(e => alert("Registration Error: " + e.message));
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SVI | Explore Courses</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root { --primary: #ff6b00; --bg: #f8fafc; --sidebar-width: 260px; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        body { background: var(--bg); color: #1e293b; display: flex; min-height: 100vh; overflow-x: hidden; }
+
+        /* --- SIDEBAR --- */
+        .sidebar { width: var(--sidebar-width); background: #ffffff; height: 100vh; position: fixed; left: 0; top: 0; padding: 30px 20px; border-right: 1px solid #e2e8f0; display: flex; flex-direction: column; z-index: 1000; }
+        .logo-box { margin-bottom: 30px; border-left: 5px solid var(--primary); padding-left: 15px; }
+        .logo-box h2 { font-weight: 800; font-size: 1.1rem; line-height: 1.2; text-transform: uppercase; }
+        .nav-link { display: flex; align-items: center; padding: 11px 15px; color: #64748b; text-decoration: none; border-radius: 10px; margin-bottom: 5px; font-weight: 600; font-size: 0.85rem; transition: 0.2s; }
+        .nav-link i { margin-right: 12px; font-size: 1rem; width: 20px; text-align: center; }
+        .nav-link:hover, .nav-link.active { background: #fff4ed; color: var(--primary); }
+        .logout-btn { margin-top: auto; color: #ef4444; cursor: pointer; font-weight: 700; padding: 12px 15px; display: flex; align-items: center; text-decoration: none; font-size: 0.9rem; }
+        .sidebar-footer { border-top: 1px solid #f1f5f9; padding-top: 10px; margin-top: 5px; }
+        .student-status { padding: 5px 15px; color: #1e293b; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; }
+
+        /* --- MAIN CONTENT AREA --- */
+        .main-wrapper { margin-left: var(--sidebar-width); width: calc(100% - var(--sidebar-width)); padding: 40px; }
+        .header-title { font-weight: 800; font-size: 1.8rem; margin-bottom: 30px; color: #1e293b; }
+        .course-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 30px; }
+        .course-card { background: white; border-radius: 24px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.03); transition: 0.3s; border: 1px solid #f1f5f9; }
+        .course-card:hover { transform: translateY(-5px); box-shadow: 0 12px 30px rgba(0,0,0,0.08); }
+        .course-img { width: 100%; height: 200px; object-fit: cover; background: #f1f5f9; }
+        .course-body { padding: 24px; }
+        .course-name { font-weight: 800; font-size: 1.25rem; color: #1e293b; margin-bottom: 12px; height: 40px; overflow: hidden; }
+        .price-row { display: flex; align-items: center; justify-content: space-between; margin-top: 20px; }
+        .price-tag { font-weight: 800; font-size: 1.4rem; color: var(--primary); }
+
+        /* Buttons */
+        .action-btn { border: none; padding: 12px 25px; border-radius: 12px; font-weight: 700; cursor: pointer; transition: 0.3s; font-size: 0.9rem; }
+        .buy-now { background: var(--primary); color: white; }
+        .enter-course { background: #22c55e; color: white; }
+        .pending-btn { background: #94a3b8; color: white; cursor: not-allowed; }
+
+        /* Modal */
+        #payment-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 2000; justify-content: center; align-items: center; padding: 20px; backdrop-filter: blur(5px); }
+        .modal-box { background: white; border-radius: 24px; padding: 30px; width: 100%; max-width: 400px; text-align: center; }
+        .modal-box input { width: 100%; margin-top: 15px; padding: 12px; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo-box">
+            <h2>SWAMI<br><span style="color:var(--primary)">VIVEKANANDA</span><br>INSTITUTE</h2>
+        </div>
+        <a href="home.html" class="nav-link"><i class="fa-solid fa-house"></i> HOME</a>
+        <a href="library.html" class="nav-link"><i class="fa-solid fa-book"></i> LIBRARY</a>
+        <a href="course.html" class="nav-link active"><i class="fa-solid fa-graduation-cap"></i> COURSE</a>
+        <a href="store.html" class="nav-link"><i class="fa-solid fa-bag-shopping"></i> STORE</a>
+        <a href="test.html" class="nav-link"><i class="fa-solid fa-file-lines"></i> TEST</a>
+        <a href="daily_quiz.html" class="nav-link"><i class="fa-solid fa-stopwatch"></i> DAILY QUIZ</a>
+        <a href="result.html" class="nav-link"><i class="fa-solid fa-chart-simple"></i> RESULT</a>
+        <a href="complaint.html" class="nav-link"><i class="fa-solid fa-circle-exclamation"></i> COMPLAINT</a>
+        <div class="sidebar-footer">
+            <div class="student-status"><i class="fa-solid fa-user-graduate"></i> <span id="user-display">LOADING...</span></div>
+            <a onclick="logout()" class="logout-btn"><i class="fa-solid fa-right-from-bracket"></i> LOGOUT</a>
+        </div>
+    </div>
+
+    <div class="main-wrapper">
+        <h2 class="header-title">Explore Premium <span style="color:var(--primary)">Batches</span></h2>
+        <div class="course-grid" id="batch-list"><p>Fetching batches...</p></div>
+    </div>
+
+    <div id="payment-modal">
+        <div class="modal-box">
+            <h3 id="modal-title">Batch Name</h3>
+            <div id="qr-container" style="margin:20px 0;"></div>
+            <p style="margin:10px 0; font-weight:800; font-size: 1.2rem;">Pay: ₹<span id="modal-price">0</span></p>
+            
+            <input type="number" id="stu-mobile" placeholder="Enter Mobile Number">
+            <label style="display:block; text-align:left; font-size:0.8rem; margin-top:10px; color:#64748b;">Upload Payment Screenshot:</label>
+            <input type="file" id="screenshot-file" accept="image/*">
+            
+            <button class="action-btn buy-now" id="submit-btn" style="width:100%; margin-top:20px;" onclick="submitRequest()">SEND REQUEST</button>
+            <button onclick="closeModal()" style="background:none; border:none; margin-top:15px; color:#94a3b8; cursor:pointer;">Cancel</button>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+    <script>
+        const firebaseConfig = { 
+            apiKey: "AIzaSyAtEfSEGXmgY5JdcKDuCAxSI4GnEsla39Q", 
+            authDomain: "mypremiumedtech-86e95.firebaseapp.com", 
+            projectId: "mypremiumedtech-86e95",
+            storageBucket: "mypremiumedtech-86e95.firebasestorage.app"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        const currentStudent = sessionStorage.getItem("userName") || "Guest";
+        const studentEmail = sessionStorage.getItem("userEmail") || "noemail@svi.com";
+        document.getElementById('user-display').innerText = currentStudent;
+
+        async function loadBatches() {
+            const list = document.getElementById('batch-list');
+            
+            // Check Enrolled Batches
+            const enrollSnap = await db.collection("enrollments").where("studentEmail", "==", studentEmail).get();
+            const enrolledBatches = enrollSnap.docs.map(doc => doc.data().batchName);
+
+            // Check Pending Requests
+            const pendingSnap = await db.collection("course_requests")
+                                        .where("studentEmail", "==", studentEmail)
+                                        .where("status", "==", "pending").get();
+            const pendingBatches = pendingSnap.docs.map(doc => doc.data().batchName);
+
+            db.collection("batches").onSnapshot(snap => {
+                list.innerHTML = '';
+                snap.forEach(doc => {
+                    const data = doc.data();
+                    const bName = data.name || data.batchName;
+                    const bImg = data.thumbnail || data.image;
+                    const bPrice = data.price || "0";
+
+                    let btnHTML = "";
+                    if(enrolledBatches.includes(bName)) {
+                        btnHTML = `<button class="action-btn enter-course" onclick="enterCourse('${bName}')">ENTER COURSE</button>`;
+                    } else if(pendingBatches.includes(bName)) {
+                        btnHTML = `<button class="action-btn pending-btn">UNDER REVIEW</button>`;
+                    } else {
+                        btnHTML = `<button class="action-btn buy-now" onclick="openPayment('${bName}', '${bPrice}')">BUY NOW</button>`;
+                    }
+
+                    list.innerHTML += `
+                        <div class="course-card">
+                            <img src="${bImg}" class="course-img" onerror="this.src='https://via.placeholder.com/320x200'">
+                            <div class="course-body">
+                                <h3 class="course-name">${bName}</h3>
+                                <div class="price-row">
+                                    <span class="price-tag">₹${bPrice}</span>
+                                    ${btnHTML}
+                                </div>
+                            </div>
+                        </div>`;
+                });
+            });
+        }
+
+        async function openPayment(name, price) {
+            document.getElementById('modal-title').innerText = name;
+            document.getElementById('modal-price').innerText = price;
+            
+            let finalUpi = "9053294596-2@ybl"; 
+            try {
+                const settingsDoc = await db.collection("settings").doc("payment").get();
+                if (settingsDoc.exists && settingsDoc.data().upiId) {
+                    finalUpi = settingsDoc.data().upiId;
+                }
+            } catch (err) {}
+
+            const upiLink = `upi://pay?pa=${finalUpi}&pn=SVI_ADMIN&am=${price}&cu=INR`;
+            const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiLink)}`;
+            
+            document.getElementById('qr-container').innerHTML = `<img src="${qrUrl}" style="width:180px; border-radius:10px;">`;
+            document.getElementById('payment-modal').style.display = 'flex';
+        }
+
+        // --- NEW UPDATED FUNCTION (NO STORAGE NEEDED) ---
+        async function submitRequest() {
+            const mobile = document.getElementById('stu-mobile').value;
+            const file = document.getElementById('screenshot-file').files[0];
+            const btn = document.getElementById('submit-btn');
+
+            if(!mobile || !file) return alert("Please fill mobile and upload screenshot!");
+            
+            btn.innerText = "UPLOADING...";
+            btn.disabled = true;
+
+            const reader = new FileReader();
+            reader.readAsDataURL(file); // Convert image to Base64 Text
+            
+            reader.onload = async () => {
+                const base64Image = reader.result;
+
+                try {
+                    await db.collection("course_requests").add({
+                        studentName: currentStudent,
+                        studentEmail: studentEmail,
+                        studentMobile: mobile,
+                        batchName: document.getElementById('modal-title').innerText,
+                        screenshotUrl: base64Image, // Save text instead of file
+                        status: "pending",
+                        timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+
+                    alert("Request Submitted Successfully!");
+                    location.reload();
+                } catch(e) {
+                    alert("Error: " + e.message);
+                    btn.innerText = "SEND REQUEST";
+                    btn.disabled = false;
+                }
+            };
+        }
+
+        function enterCourse(name) { sessionStorage.setItem("currentBatch", name); window.location.href = "internal_course.html"; }
+        function closeModal() { document.getElementById('payment-modal').style.display = 'none'; }
+        function logout() { sessionStorage.clear(); window.location.href = "index.html"; }
+
+        loadBatches();
+    </script>
+</body>
+</html>

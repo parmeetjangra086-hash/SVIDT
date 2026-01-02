@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SVI Admin | Student Results</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root { 
+            --primary: #ff6b00; 
+            --bg: #f4f7fe; 
+            --sidebar-w: 280px;
+            --card-shadow: 0 15px 35px rgba(0,0,0,0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        body { background: var(--bg); display: flex; overflow-x: hidden; }
+
+        /* --- SIDEBAR --- */
+        .sidebar { 
+            width: var(--sidebar-w); background: white; height: 100vh; position: fixed; 
+            padding: 30px 20px; border-right: 1px solid #e0e0e0; display: flex; flex-direction: column;
+            overflow-y: auto;
+        }
+        .logo-section { margin-bottom: 30px; border-left: 5px solid var(--primary); padding-left: 15px; }
+        .logo-section h2 { font-size: 1.1rem; color: #1a1a1a; font-weight: 800; text-transform: uppercase; }
+
+        .menu-label { font-size: 0.65rem; color: #94a3b8; font-weight: 800; margin: 15px 0 8px 10px; text-transform: uppercase; letter-spacing: 1px; }
+        .nav-item { 
+            display: flex; align-items: center; padding: 12px 18px; color: #64748b; 
+            text-decoration: none; border-radius: 12px; margin-bottom: 4px; font-weight: 600; transition: 0.3s;
+            font-size: 0.95rem;
+        }
+        .nav-item:hover, .nav-item.active { background: #fff1e6; color: var(--primary); }
+        .nav-item i { margin-right: 15px; width: 20px; text-align: center; font-size: 1.1rem; }
+
+        /* --- MAIN AREA --- */
+        .main-container { margin-left: var(--sidebar-w); width: calc(100% - var(--sidebar-w)); padding: 40px 60px; }
+        
+        .welcome-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 30px; }
+        .welcome-header h1 { font-size: 2.2rem; color: #1e293b; font-weight: 800; }
+        .welcome-header h1 span { color: var(--primary); }
+
+        .refresh-btn { 
+            background: white; color: var(--primary); border: 2px solid var(--primary);
+            padding: 10px 20px; border-radius: 12px; font-weight: 800; cursor: pointer;
+            transition: 0.3s; font-size: 0.85rem; display: flex; align-items: center; gap: 8px;
+        }
+        .refresh-btn:hover { background: var(--primary); color: white; }
+
+        /* --- TABLE CARD DESIGN --- */
+        .table-card { 
+            background: white; border-radius: 28px; padding: 35px; 
+            box-shadow: var(--card-shadow); border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+        th { 
+            text-align: left; padding: 15px; color: #94a3b8; font-size: 0.7rem; 
+            text-transform: uppercase; letter-spacing: 1px; border-bottom: 2px solid #f4f7fe;
+        }
+        td { padding: 20px 15px; border-bottom: 1px solid #f4f7fe; vertical-align: middle; }
+
+        .student-name { font-weight: 800; color: #1e293b; display: block; font-size: 1rem; }
+        .student-email { color: #94a3b8; font-size: 0.8rem; font-weight: 500; }
+        
+        .batch-badge { background: #f1f5f9; color: #475569; padding: 6px 12px; border-radius: 8px; font-weight: 700; font-size: 0.75rem; }
+        .score-text { font-weight: 800; color: #10b981; font-size: 1.1rem; }
+        .date-text { color: #64748b; font-size: 0.85rem; font-weight: 600; }
+
+        .status-tag { 
+            background: #dcfce7; color: #15803d; padding: 5px 12px; border-radius: 100px; 
+            font-size: 0.7rem; font-weight: 800; text-transform: uppercase;
+        }
+        .type-label { font-size: 0.6rem; font-weight: 800; color: var(--primary); display: block; margin-top: 4px; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo-section"><h2>SVI ADMIN<br><span style="color:var(--primary)">CONTROL CENTER</span></h2></div>
+        
+        <div class="menu-label">Main Management</div>
+        <a href="admin_index.html" class="nav-item"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+        <a href="admin_students.html" class="nav-item"><i class="fa-solid fa-users"></i> Students List</a>
+
+        <div class="menu-label">Content Control</div>
+        <a href="admin_library.html" class="nav-item"><i class="fa-solid fa-book-open"></i> Manage Library</a>
+        <a href="admin_courses.html" class="nav-item"><i class="fa-solid fa-play"></i> Batches & Videos</a>
+        <a href="admin_store.html" class="nav-item"><i class="fa-solid fa-store"></i> Digital Store</a>
+
+        <div class="menu-label">Examination</div>
+        <a href="admin_tests.html" class="nav-item"><i class="fa-solid fa-file-lines"></i> Test Series</a>
+        <a href="admin_quiz.html" class="nav-item"><i class="fa-solid fa-stopwatch"></i> Daily Quiz</a>
+        <a href="admin_results.html" class="nav-item active"><i class="fa-solid fa-poll-h"></i> View Results</a>
+
+        <div class="menu-label">Support</div>
+        <a href="admin_complaints.html" class="nav-item"><i class="fa-solid fa-headset"></i> Support Center</a>
+    </div>
+
+    <div class="main-container">
+        <div class="welcome-header">
+            <div>
+                <h1>Student <span>Results</span> 📊</h1>
+                <p style="color: #64748b; margin-top: 5px;">Track every student's performance in real-time.</p>
+            </div>
+            <button class="refresh-btn" onclick="fetchResults()">
+                <i class="fa-solid fa-arrows-rotate"></i> SYNC DATA
+            </button>
+        </div>
+
+        <div class="table-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student Details</th>
+                        <th>Exam / Quiz Name</th>
+                        <th>Final Score</th>
+                        <th>Submission Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="admin-results-body">
+                    <tr><td colspan="5" style="text-align:center">Loading all results...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyAtEfSEGXmgY5JdcKDuCAxSI4GnEsla39Q",
+            authDomain: "mypremiumedtech-86e95.firebaseapp.com",
+            projectId: "mypremiumedtech-86e95"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        async function fetchResults() {
+            const tbody = document.getElementById('admin-results-body');
+            
+            try {
+                const [quizSnap, examSnap] = await Promise.all([
+                    db.collection("quiz_results").get(),
+                    db.collection("exam_results").get()
+                ]);
+
+                let allResults = [];
+
+                quizSnap.forEach(doc => {
+                    const d = doc.data();
+                    allResults.push({
+                        name: d.studentName || "Prashant",
+                        email: d.studentEmail || d.email || "No Email",
+                        testName: d.batch || "Daily Quiz",
+                        score: d.finalScore || 0,
+                        total: d.total || 0,
+                        timestamp: d.timestamp ? d.timestamp.toDate() : new Date(0),
+                        type: "QUIZ"
+                    });
+                });
+
+                examSnap.forEach(doc => {
+                    const d = doc.data();
+                    // नाम से ' Student' हटाना
+                    let cleanName = d.studentName ? d.studentName.replace(" Student", "") : "Prashant";
+                    
+                    // अगर डेटाबेस में ईमेल नहीं है, तो उसे 'users' कलेक्शन से ढूँढने का इंतज़ाम या डिफ़ॉल्ट मैसेज
+                    let emailToShow = d.studentEmail || d.email;
+                    if(!emailToShow || emailToShow === "STUDENT_XYZ") {
+                         emailToShow = "Email Not Linked"; 
+                    }
+
+                    allResults.push({
+                        name: cleanName,
+                        email: emailToShow,
+                        testName: d.batchName || d.examName || "Main Exam",
+                        score: d.score || 0,
+                        total: d.total || 0,
+                        timestamp: d.timestamp ? d.timestamp.toDate() : new Date(0),
+                        type: "EXAM"
+                    });
+                });
+
+                allResults.sort((a, b) => b.timestamp - a.timestamp);
+                tbody.innerHTML = '';
+
+                if(allResults.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center">No records found.</td></tr>';
+                    return;
+                }
+
+                allResults.forEach(res => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>
+                                <span class="student-name">${res.name}</span>
+                                <span class="student-email">${res.email}</span>
+                            </td>
+                            <td>
+                                <span class="batch-badge">${res.testName}</span>
+                                <span class="type-label">${res.type}</span>
+                            </td>
+                            <td><span class="score-text">${res.score}</span><span style="color:#94a3b8; font-size:0.8rem"> / ${res.total}</span></td>
+                            <td><span class="date-text">${res.timestamp.toLocaleString()}</span></td>
+                            <td><span class="status-tag">DONE</span></td>
+                        </tr>`;
+                });
+
+            } catch (error) {
+                console.error("Fetch Error: ", error);
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:red;">Database Error.</td></tr>';
+            }
+        }
+
+        fetchResults();
+    </script>
+</body>
+</html>

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SVI | DHAKAD Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { 
+            --primary: #ff6b00; 
+            --bg: #f8fafc; 
+            --sidebar-width: 260px; 
+            --dark-card: #0f172a;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        body { background: var(--bg); color: #1e293b; display: flex; min-height: 100vh; overflow-x: hidden; }
+
+        /* --- FIXED SIDEBAR --- */
+        .sidebar { 
+            width: var(--sidebar-width); background: #ffffff; height: 100vh; position: fixed; 
+            left: 0; top: 0; padding: 30px 20px; border-right: 1px solid #e2e8f0; 
+            display: flex; flex-direction: column; z-index: 1000;
+        }
+
+        .logo-box { margin-bottom: 30px; border-left: 5px solid var(--primary); padding-left: 15px; }
+        .logo-box h2 { font-weight: 800; font-size: 1.1rem; line-height: 1.2; text-transform: uppercase; }
+
+        .nav-link { 
+            display: flex; align-items: center; padding: 11px 15px; color: #64748b; 
+            text-decoration: none; border-radius: 10px; margin-bottom: 5px; 
+            font-weight: 600; font-size: 0.85rem; transition: 0.2s;
+        }
+        .nav-link i { margin-right: 12px; font-size: 1rem; width: 20px; text-align: center; }
+        .nav-link:hover, .nav-link.active { background: #fff4ed; color: var(--primary); }
+
+        .logout-btn { 
+            margin-top: auto; color: #ef4444; cursor: pointer; font-weight: 700; 
+            padding: 12px 15px; display: flex; align-items: center; text-decoration: none; font-size: 0.9rem;
+        }
+
+        /* --- MAIN CONTENT AREA --- */
+        .main-wrapper { 
+            margin-left: var(--sidebar-width); width: calc(100% - var(--sidebar-width)); padding: 40px; 
+        }
+
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .header h1 { font-size: 1.8rem; font-weight: 800; }
+
+        /* --- PROFILE CARD --- */
+        .dhakad-card {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border-radius: 35px; padding: 40px; display: flex; align-items: center;
+            gap: 45px; position: relative; overflow: hidden;
+            box-shadow: 0 20px 40px rgba(15, 23, 42, 0.15); color: white;
+        }
+
+        .dhakad-card::after {
+            content: ''; position: absolute; top: -50%; right: -10%; width: 300px; height: 300px;
+            background: var(--primary); filter: blur(100px); opacity: 0.12;
+        }
+
+        .img-ring { 
+            width: 130px; height: 130px; border-radius: 50%; padding: 5px; 
+            background: linear-gradient(var(--primary), #ff9e58);
+            box-shadow: 0 0 25px rgba(255, 107, 0, 0.2);
+        }
+        .img-ring img { width: 100%; height: 100%; border-radius: 50%; border: 5px solid #1e293b; object-fit: cover; }
+
+        .badge-score {
+            background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(10px);
+            color: var(--primary); padding: 10px 22px; border-radius: 14px;
+            display: inline-flex; align-items: center; font-weight: 800; font-size: 0.8rem;
+            border: 1px solid rgba(255, 107, 0, 0.2); margin: 18px 0;
+        }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 10px; }
+        .stat-item { 
+            background: rgba(255, 255, 255, 0.05); padding: 22px; border-radius: 22px; 
+            text-align: center; border: 1px solid rgba(255, 255, 255, 0.08); transition: 0.3s;
+        }
+        .stat-item:hover { transform: translateY(-5px); background: rgba(255, 255, 255, 0.08); }
+        .stat-item span { display: block; font-size: 1.6rem; font-weight: 800; color: #fff; }
+        .stat-item label { font-size: 0.7rem; color: #94a3b8; text-transform: uppercase; font-weight: 600; letter-spacing: 1px; }
+
+        .section-title { font-size: 1.4rem; font-weight: 800; margin: 45px 0 20px; color: #1e293b; }
+        .course-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; }
+        .course-card { background: white; border-radius: 25px; overflow: hidden; border: 1px solid #f1f5f9; transition: 0.3s; }
+        .course-card img { width: 100%; height: 170px; object-fit: cover; }
+        .course-info { padding: 25px; }
+        .course-info h3 { font-size: 1.1rem; margin-bottom: 18px; color: #1e293b; font-weight: 800; }
+        .btn-enter { width: 100%; background: #22c55e; color: white; border: none; padding: 14px; border-radius: 15px; font-weight: 800; cursor: pointer; transition: 0.2s; }
+
+        /* --- NOTIFICATION POPUP STYLE --- */
+        #live-notif {
+            display: none; position: fixed; bottom: 30px; right: 30px; background: white; 
+            border-left: 6px solid var(--primary); padding: 20px 25px; border-radius: 20px; 
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15); z-index: 10000; max-width: 350px;
+            animation: slideIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div id="live-notif">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <span style="font-size: 0.7rem; font-weight: 800; color: var(--primary); text-transform: uppercase; letter-spacing: 1px;">
+                <i class="fa-solid fa-bullhorn"></i> New Announcement
+            </span>
+            <i class="fa-solid fa-xmark" onclick="document.getElementById('live-notif').style.display='none'" style="cursor:pointer; color:#94a3b8;"></i>
+        </div>
+        <p id="notif-text" style="font-weight: 600; font-size: 0.95rem; color: #1e293b; line-height: 1.4;"></p>
+    </div>
+
+    <div class="sidebar">
+        <div class="logo-box">
+            <h2>SWAMI<br><span style="color:var(--primary)">VIVEKANANDA</span><br>INSTITUTE</h2>
+        </div>
+        <a href="home.html" class="nav-link active"><i class="fa-solid fa-house"></i> HOME</a>
+        <a href="library.html" class="nav-link"><i class="fa-solid fa-book"></i> LIBRARY</a>
+        <a href="course.html" class="nav-link"><i class="fa-solid fa-graduation-cap"></i> COURSE</a>
+        <a href="store.html" class="nav-link"><i class="fa-solid fa-bag-shopping"></i> STORE</a>
+        <a href="test.html" class="nav-link"><i class="fa-solid fa-file-lines"></i> TEST</a>
+        <a href="daily_quiz.html" class="nav-link"><i class="fa-solid fa-stopwatch"></i> DAILY QUIZ</a>
+        <a href="result.html" class="nav-link"><i class="fa-solid fa-chart-simple"></i> RESULT</a>
+        <a href="complaint.html" class="nav-link"><i class="fa-solid fa-circle-exclamation"></i> COMPLAINT</a>
+        <a onclick="logout()" class="logout-btn"><i class="fa-solid fa-right-from-bracket"></i> LOGOUT</a>
+    </div>
+
+    <div class="main-wrapper">
+        <div class="header">
+            <h1>Hello, <span id="st-name-top" style="color:var(--primary)">STUDENT</span> 👋</h1>
+            <div style="width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--primary); overflow:hidden; box-shadow: 0 5px 15px rgba(255,107,0,0.2);">
+                <img id="top-pfp" src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" style="width:100%; height:100%; object-fit:cover;">
+            </div>
+        </div>
+
+        <div class="dhakad-card">
+            <div class="img-ring">
+                <img id="main-pfp" src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png">
+            </div>
+            <div style="flex:1; z-index: 1;">
+                <h2 id="st-name-main" style="font-size: 2rem; font-weight: 800; letter-spacing: -0.5px;">STUDENT NAME</h2>
+                <p id="st-email" style="color: #94a3b8; font-weight: 400; font-size: 1rem;">email@example.com</p>
+                
+                <div class="badge-score">
+                    <i class="fa-solid fa-bolt-lightning" style="margin-right: 10px;"></i> 
+                    PERFORMANCE SCORE: <span id="st-score" style="margin-left: 5px;">750</span>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <span id="total-tests">12</span>
+                        <label>Tests Given</label>
+                    </div>
+                    <div class="stat-item">
+                        <span id="avg-percent" style="color: #22c55e;">88%</span>
+                        <label>Accuracy</label>
+                    </div>
+                    <div class="stat-item">
+                        <span id="rank" style="color: var(--primary);">#01</span>
+                        <label>Global Rank</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="section-title">My Purchased Batches</h2>
+        <div class="course-grid" id="enrolled-list">
+             <p style="color: #94a3b8;">Loading your courses...</p>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyAtEfSEGXmgY5JdcKDuCAxSI4GnEsla39Q",
+            authDomain: "mypremiumedtech-86e95.firebaseapp.com",
+            projectId: "mypremiumedtech-86e95"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        // --- 1. NOTIFICATION LISTENER (LIVE) ---
+        // यह कोड एडमिन के संदेश का इंतज़ार करेगा
+        db.collection("notifications").doc("latest").onSnapshot((doc) => {
+            if (doc.exists) {
+                const data = doc.data();
+                const notifBox = document.getElementById('live-notif');
+                const notifText = document.getElementById('notif-text');
+                
+                // स्क्रीन पर पॉप-अप दिखाएं
+                notifText.innerText = data.message;
+                notifBox.style.display = 'block';
+
+                // 15 सेकंड बाद अपने आप गायब कर दें
+                setTimeout(() => { notifBox.style.display = 'none'; }, 15000);
+            }
+        });
+
+        auth.onAuthStateChanged(user => {
+            if (user) {
+                db.collection("students").doc(user.uid).onSnapshot(doc => {
+                    if (doc.exists) {
+                        const data = doc.data();
+                        document.getElementById('st-name-top').innerText = data.name.split(' ')[0].toUpperCase();
+                        document.getElementById('st-name-main').innerText = data.name.toUpperCase();
+                        document.getElementById('st-email').innerText = data.email;
+                        document.getElementById('st-score').innerText = data.score || "750";
+                        if(data.photoURL) {
+                            document.getElementById('main-pfp').src = data.photoURL;
+                            document.getElementById('top-pfp').src = data.photoURL;
+                        }
+                        loadMyCourses(data.name);
+                    }
+                });
+            } else {
+                window.location.href = "index.html";
+            }
+        });
+
+        function loadMyCourses(studentName) {
+            db.collection("enrollments").where("studentName", "==", studentName).onSnapshot(snap => {
+                const list = document.getElementById('enrolled-list');
+                if(snap.empty) {
+                    list.innerHTML = `<p style="color: #94a3b8;">No courses purchased yet.</p>`;
+                    return;
+                }
+                list.innerHTML = '';
+                snap.forEach(doc => {
+                    const enrollment = doc.data();
+                    db.collection("batches").where("batchName", "==", enrollment.batchName).get().then(batchSnap => {
+                        batchSnap.forEach(bDoc => {
+                            const bData = bDoc.data();
+                            list.innerHTML += `
+                                <div class="course-card">
+                                    <img src="${bData.image}">
+                                    <div class="course-info">
+                                        <h3>${enrollment.batchName}</h3>
+                                        <button class="btn-enter" onclick="enterCourse('${enrollment.batchName}')">ENTER COURSE</button>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                    });
+                });
+            });
+        }
+
+        function enterCourse(name) {
+            sessionStorage.setItem("currentBatch", name);
+            window.location.href = "internal_course.html";
+        }
+
+        function logout() {
+            sessionStorage.clear();
+            auth.signOut().then(() => { window.location.href = "index.html"; });
+        }
+    </script>
+</body>
+</html>

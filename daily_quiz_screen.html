@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SVI | Live Challenge</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --primary: #ff6b00; --bg: #0f172a; --card: #1e293b; --text: #f8fafc; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        body { background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+        /* HEADER */
+        .quiz-head { padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); }
+        .quiz-info h2 { font-weight: 800; font-size: 1.5rem; letter-spacing: 1px; color: var(--primary); }
+        .score-pill { background: var(--primary); padding: 8px 20px; border-radius: 100px; font-weight: 800; font-size: 0.9rem; }
+
+        /* PROGRESS BAR */
+        .progress-container { width: 100%; height: 6px; background: #334155; position: relative; }
+        #progress-bar { width: 0%; height: 100%; background: var(--primary); transition: 0.4s; box-shadow: 0 0 15px var(--primary); }
+
+        /* MAIN CONTENT */
+        .main-container { display: flex; flex: 1; padding: 40px; gap: 30px; overflow: hidden; }
+        .question-card { flex: 1.5; background: var(--card); border-radius: 30px; padding: 40px; display: flex; flex-direction: column; justify-content: center; position: relative; }
+        .q-tag { color: var(--primary); font-weight: 800; font-size: 0.8rem; text-transform: uppercase; margin-bottom: 15px; }
+        .q-text { font-size: 1.6rem; font-weight: 600; line-height: 1.4; margin-bottom: 40px; }
+
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .opt-btn { background: #334155; border: 2px solid transparent; padding: 20px; border-radius: 20px; color: var(--text); font-weight: 600; cursor: pointer; transition: 0.2s; text-align: left; display: flex; align-items: center; gap: 15px; }
+        .opt-btn.selected { border-color: var(--primary); background: rgba(255, 107, 0, 0.1); color: var(--primary); }
+        .opt-circle { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #64748b; display: flex; align-items: center; justify-content: center; }
+        .opt-btn.selected .opt-circle { border-color: var(--primary); background: var(--primary); color: white; }
+
+        /* SIDEBAR */
+        .quiz-sidebar { flex: 0.8; display: flex; flex-direction: column; gap: 20px; }
+        .timer-card, .status-card { background: var(--card); border-radius: 25px; padding: 30px; text-align: center; }
+        #timer { font-size: 2.5rem; font-weight: 800; color: var(--text); }
+        .q-badge { font-size: 2.2rem; font-weight: 800; color: var(--primary); margin: 10px 0; }
+        
+        .footer { padding: 20px 40px; display: flex; justify-content: flex-end; }
+        .btn-next { background: var(--primary); color: white; border: none; padding: 15px 40px; border-radius: 15px; font-weight: 800; cursor: pointer; font-size: 1.1rem; }
+
+        /* LOADER */
+        #loader { position: fixed; inset: 0; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 1000; }
+    </style>
+</head>
+<body>
+
+    <div id="loader">
+        <i class="fa-solid fa-spinner fa-spin" style="font-size: 3rem; color: var(--primary);"></i>
+        <p style="margin-top: 20px;">Loading your challenge...</p>
+    </div>
+
+    <header class="quiz-head">
+        <div class="quiz-info">
+            <h2 id="display-batch">Batch Name</h2>
+            <p style="font-size: 0.8rem; color: #94a3b8;">SVI PREMIUM EDTECH</p>
+        </div>
+        <div class="score-pill">SCORE: <span id="live-points">0</span></div>
+    </header>
+
+    <div class="progress-container"><div id="progress-bar"></div></div>
+
+    <div class="main-container">
+        <div class="question-card">
+            <span class="q-tag" id="q-label">Question 0 / 0</span>
+            <div class="q-text" id="q-body">Please wait, fetching questions...</div>
+            <div class="options-grid" id="options-box"></div>
+        </div>
+
+        <aside class="quiz-sidebar">
+            <div class="timer-card">
+                <i class="fa-solid fa-clock-rotate-left" style="color:var(--primary); font-size:1.5rem;"></i>
+                <div id="timer">00</div>
+                <p style="font-size: 0.7rem; color: #94a3b8;">SECONDS LEFT</p>
+            </div>
+            <div class="status-card">
+                <h4>PROGRESS</h4>
+                <div class="q-badge">
+                    <span id="curr-num">00</span><span style="color:#334155; font-size: 1.5rem;">/</span><span id="total-num" style="color:#94a3b8; font-size: 1.5rem;">00</span>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="footer">
+        <button class="btn-next" id="next-btn" onclick="handleNext()">SAVE & NEXT <i class="fa-solid fa-chevron-right"></i></button>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyAtEfSEGXmgY5JdcKDuCAxSI4GnEsla39Q",
+            authDomain: "mypremiumedtech-86e95.firebaseapp.com",
+            projectId: "mypremiumedtech-86e95",
+            storageBucket: "mypremiumedtech-86e95.firebasestorage.app",
+            messagingSenderId: "973359933968",
+            appId: "1:973359933968:web:f7a651200918ee03737895"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+        let questions = [];
+        let currentIdx = 0, score = 0, selectedKey = null, timer;
+        let timeLeft = 0;
+
+        // 1. URL से बैच का नाम लो
+        const urlParams = new URLSearchParams(window.location.search);
+        const batchName = urlParams.get('batch');
+
+        async function startApp() {
+            if (!batchName) { alert("Batch not found!"); window.location.href="daily_quiz.html"; return; }
+            document.getElementById('display-batch').innerText = batchName;
+
+            try {
+                // Firestore से सवाल उठाओ - Order वही जो Index में बनाया है
+                const snapshot = await db.collection("daily_quiz")
+                    .where("batchName", "==", batchName)
+                    .orderBy("createdAt", "asc")
+                    .get();
+
+                if (snapshot.empty) { alert("No questions found!"); window.location.href="daily_quiz.html"; return; }
+
+                snapshot.forEach(doc => questions.push(doc.data()));
+                document.getElementById('loader').style.display = 'none';
+                renderQuestion();
+            } catch (err) {
+                console.error(err);
+                alert("Error: " + err.message);
+            }
+        }
+
+        function renderQuestion() {
+            const data = questions[currentIdx];
+            selectedKey = null;
+
+            // Update UI
+            document.getElementById('q-label').innerText = `Question ${currentIdx + 1} / ${questions.length}`;
+            document.getElementById('q-body').innerText = data.question;
+            document.getElementById('curr-num').innerText = (currentIdx + 1).toString().padStart(2, '0');
+            document.getElementById('total-num').innerText = questions.length.toString().padStart(2, '0');
+            
+            // Progress bar
+            const percent = ((currentIdx) / questions.length) * 100;
+            document.getElementById('progress-bar').style.width = percent + "%";
+
+            // Options
+            const box = document.getElementById('options-box');
+            box.innerHTML = '';
+            ["A", "B", "C", "D"].forEach(key => {
+                if (data.options[key]) {
+                    box.innerHTML += `
+                        <button class="opt-btn" onclick="choose('${key}', this)">
+                            <span class="opt-circle">${key}</span> ${data.options[key]}
+                        </button>`;
+                }
+            });
+
+            // Timer Logic
+            timeLeft = parseInt(data.time) || 30;
+            startTimer();
+
+            if (currentIdx === questions.length - 1) {
+                document.getElementById('next-btn').innerHTML = 'SUBMIT TEST <i class="fa-solid fa-check-double"></i>';
+            }
+        }
+
+        function choose(key, btn) {
+            document.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            selectedKey = key;
+        }
+
+        function startTimer() {
+            clearInterval(timer);
+            timer = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').innerText = timeLeft.toString().padStart(2, '0');
+                if (timeLeft <= 0) handleNext();
+            }, 1000);
+        }
+
+        async function handleNext() {
+            // Check Answer
+            if (selectedKey === questions[currentIdx].correct) {
+                score += 10;
+                document.getElementById('live-points').innerText = score;
+            }
+
+            if (currentIdx < questions.length - 1) {
+                currentIdx++;
+                renderQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        async function finishQuiz() {
+            clearInterval(timer);
+            document.getElementById('next-btn').innerText = "Syncing...";
+            document.getElementById('next-btn').disabled = true;
+
+            const user = auth.currentUser;
+            const record = {
+                studentEmail: user ? user.email : "Guest",
+                studentName: user ? (user.displayName || "Prashant") : "Prashant Jangra",
+                batch: batchName,
+                finalScore: score,
+                total: questions.length * 10,
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            };
+
+            try {
+                await db.collection("quiz_results").add(record);
+                alert("Quiz Submitted Successfully!");
+                window.location.href = "result.html";
+            } catch (e) {
+                window.location.href = "result.html";
+            }
+        }
+
+        window.onload = startApp;
+    </script>
+</body>
+</html>

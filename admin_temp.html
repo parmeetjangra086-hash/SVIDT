@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SVI Admin Control | Prashant Jangra</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root { 
+            --primary: #ff6b00; 
+            --bg: #f8fafc; /* लाइट ग्रे बैकग्राउंड ताकि काम करते समय आँखों पर जोर न पड़े */
+            --dark-card: #1e293b;
+            --sidebar-width: 260px; 
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        body { background: var(--bg); display: flex; min-height: 100vh; color: #334155; }
+
+        /* --- Sidebar --- */
+        .sidebar { 
+            width: var(--sidebar-width); background: white; height: 100vh; position: fixed; 
+            left: 0; top: 0; padding: 30px 20px; border-right: 1px solid #e2e8f0; 
+            display: flex; flex-direction: column; z-index: 1000;
+        }
+        .logo-box { margin-bottom: 30px; border-left: 5px solid var(--primary); padding-left: 15px; }
+        .logo-box h2 { font-weight: 800; font-size: 1.1rem; color: #1e293b; }
+
+        .nav-item { 
+            display: flex; align-items: center; padding: 13px 15px; color: #64748b; 
+            text-decoration: none; border-radius: 12px; margin-bottom: 5px; 
+            font-weight: 600; cursor: pointer; transition: 0.3s;
+        }
+        .nav-item i { margin-right: 12px; width: 20px; text-align: center; }
+        .nav-item:hover, .nav-item.active { background: #fff1e6; color: var(--primary); }
+
+        /* --- Main Content --- */
+        .main-content { margin-left: var(--sidebar-width); width: calc(100% - var(--sidebar-width)); padding: 40px; }
+        .tab-content { display: none; animation: fadeIn 0.4s ease; }
+        .tab-content.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- Control Cards --- */
+        .control-header { margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; }
+        .admin-card { background: white; border-radius: 20px; padding: 25px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); margin-bottom: 25px; border: 1px solid #e2e8f0; }
+        
+        /* Forms */
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 15px; }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.9rem; color: #475569; }
+        input, select, textarea { 
+            width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1; outline: none; transition: 0.3s;
+        }
+        input:focus { border-color: var(--primary); }
+        .btn-publish { background: var(--primary); color: white; border: none; padding: 15px 30px; border-radius: 12px; font-weight: 700; cursor: pointer; width: 100%; }
+
+        /* Tables */
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th { text-align: left; padding: 12px; background: #f1f5f9; color: #64748b; font-size: 0.8rem; }
+        td { padding: 12px; border-bottom: 1px solid #f1f5f9; font-size: 0.9rem; }
+        .status-badge { padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo-box"><h2>SVI ADMIN<br><span style="color:var(--primary)">PRASHANT JANGRA</span></h2></div>
+        <div class="nav-item active" onclick="openTab(event, 'home')"><i class="fa-solid fa-user-graduate"></i> HOME</div>
+        <div class="nav-item" onclick="openTab(event, 'library')"><i class="fa-solid fa-book-open"></i> LIBRARY</div>
+        <div class="nav-item" onclick="openTab(event, 'course')"><i class="fa-solid fa-layer-group"></i> COURSE</div>
+        <div class="nav-item" onclick="openTab(event, 'store')"><i class="fa-solid fa-cart-shopping"></i> STORE</div>
+        <div class="nav-item" onclick="openTab(event, 'test')"><i class="fa-solid fa-vial"></i> TEST</div>
+        <div class="nav-item" onclick="openTab(event, 'quiz')"><i class="fa-solid fa-bolt"></i> DAILY QUIZ</div>
+        <div class="nav-item" onclick="event.preventDefault(); openTab(event, 'result')"><i class="fa-solid fa-chart-line"></i> RESULT</div>
+        <div class="nav-item" onclick="openTab(event, 'complaint')"><i class="fa-solid fa-headset"></i> COMPLAINT</div>
+    </div>
+
+    <div class="main-content">
+        
+        <div id="home" class="tab-content active">
+            <div class="control-header"><h1>Student Database</h1></div>
+            <div class="admin-card">
+                <table>
+                    <thead><tr><th>ID/Name</th><th>Email</th><th>Age/Gender</th><th>Joined On</th><th>Action</th></tr></thead>
+                    <tbody id="studentList">
+                        <tr><td>#101 Prashant</td><td>gamer@gmail.com</td><td>22/Male</td><td>31-Dec-2025</td><td><button>Edit</button></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="library" class="tab-content">
+            <div class="control-header"><h1>Library Manager</h1></div>
+            <div class="admin-card">
+                <div class="form-row">
+                    <div class="input-group"><label>Category</label><select><option>BOOKS</option><option>NOTES</option></select></div>
+                    <div class="input-group"><label>Subject</label><input type="text" placeholder="Maths, Science..."></div>
+                </div>
+                <div class="input-group"><label>Title Name</label><input type="text" placeholder="Book Name"></div>
+                <div class="input-group"><label>Upload PDF (Link)</label><input type="text" placeholder="Firebase URL"></div>
+                <button class="btn-publish">PUBLISH TO LIBRARY</button>
+            </div>
+        </div>
+
+        <div id="course" class="tab-content">
+            <div class="control-header"><h1>Course Control</h1></div>
+            <div class="admin-card">
+                <h3>Create New Batch</h3>
+                <div class="form-row">
+                    <input type="text" placeholder="Course Name">
+                    <input type="number" placeholder="Price">
+                </div>
+                <button class="btn-publish" style="width:auto">Create Batch</button>
+            </div>
+        </div>
+
+        <div id="test" class="tab-content">
+            <div class="control-header"><h1>Test Builder</h1></div>
+            <div class="admin-card">
+                <label>Select Batch</label><select><option>SSC GD</option></select>
+                <textarea placeholder="Write Question Here..." style="margin-top:10px;"></textarea>
+                <div class="form-row" style="margin-top:10px;">
+                    <input type="text" placeholder="Option A"> <input type="text" placeholder="Option B">
+                    <input type="text" placeholder="Option C"> <input type="text" placeholder="Option D">
+                </div>
+                <button class="btn-publish">Save Question</button>
+            </div>
+        </div>
+
+        <div id="complaint" class="tab-content">
+            <div class="control-header"><h1>Student Complaints</h1></div>
+            <div class="admin-card">
+                <table>
+                    <thead><tr><th>Student</th><th>Category</th><th>Message</th><th>Status</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function openTab(evt, tabName) {
+            var i, tabcontent, navlinks;
+            tabcontent = document.getElementsByClassName("tab-content");
+            for (i = 0; i < tabcontent.length; i++) { tabcontent[i].style.display = "none"; tabcontent[i].classList.remove("active"); }
+            navlinks = document.getElementsByClassName("nav-item");
+            for (i = 0; i < navlinks.length; i++) { navlinks[i].classList.remove("active"); }
+            document.getElementById(tabName).style.display = "block";
+            document.getElementById(tabName).classList.add("active");
+            evt.currentTarget.classList.add("active");
+        }
+    </script>
+</body>
+</html>

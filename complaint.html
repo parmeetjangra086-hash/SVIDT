@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SVI | Support & Feedback</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root { 
+            --primary: #ff6b00; 
+            --bg: #f8fafc; 
+            --sidebar-width: 260px; 
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        body { background: var(--bg); color: #1e293b; display: flex; min-height: 100vh; overflow-x: hidden; }
+
+        /* --- FIXED SIDEBAR --- */
+        .sidebar { 
+            width: var(--sidebar-width); background: #ffffff; height: 100vh; position: fixed; 
+            left: 0; top: 0; padding: 30px 20px; border-right: 1px solid #e2e8f0; 
+            display: flex; flex-direction: column; z-index: 1000;
+        }
+        .logo-box { margin-bottom: 30px; border-left: 5px solid var(--primary); padding-left: 15px; }
+        .logo-box h2 { font-weight: 800; font-size: 1.1rem; line-height: 1.2; text-transform: uppercase; }
+        .nav-link { 
+            display: flex; align-items: center; padding: 11px 15px; color: #64748b; 
+            text-decoration: none; border-radius: 10px; margin-bottom: 5px; 
+            font-weight: 600; font-size: 0.85rem; transition: 0.2s;
+        }
+        .nav-link i { margin-right: 12px; font-size: 1rem; width: 20px; text-align: center; }
+        .nav-link:hover, .nav-link.active { background: #fff4ed; color: var(--primary); }
+        .owner-tag { margin-top: auto; padding: 20px; font-size: 0.75rem; color: #94a3b8; text-align: center; border-top: 1px solid #f1f5f9; }
+
+        /* --- MAIN CONTENT AREA --- */
+        .main-wrapper { 
+            margin-left: var(--sidebar-width); 
+            width: calc(100% - var(--sidebar-width)); 
+            padding: 40px; 
+        }
+        .header-section { margin-bottom: 40px; }
+        .header-section h1 { font-size: 2rem; font-weight: 800; }
+        .header-section p { color: #64748b; margin-top: 5px; }
+
+        /* Grid Layout */
+        .support-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; }
+        .support-card { 
+            background: white; padding: 40px 30px; border-radius: 25px; text-align: center;
+            border: 1px solid #f1f5f9; cursor: pointer; transition: 0.3s;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.02);
+        }
+        .support-card:hover { transform: translateY(-8px); border-color: var(--primary); box-shadow: 0 15px 35px rgba(255,107,0,0.1); }
+        .support-card i { font-size: 2.8rem; color: var(--primary); margin-bottom: 20px; }
+        .support-card h3 { font-size: 1.25rem; font-weight: 800; margin-bottom: 12px; }
+        .support-card p { font-size: 0.85rem; color: #64748b; line-height: 1.5; }
+
+        /* Admin Secret Card Styling */
+        .admin-card { background: #1e293b !important; color: white !important; }
+        .admin-card i { color: #ffbc00 !important; }
+        .admin-card p { color: #94a3b8 !important; }
+
+        /* --- MODAL STYLING --- */
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 2000; justify-content: center; align-items: center; backdrop-filter: blur(8px); }
+        .modal-content { background: white; width: 90%; max-width: 500px; padding: 40px; border-radius: 30px; position: relative; animation: slideUp 0.3s ease-out; }
+        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .close-modal { position: absolute; top: 25px; right: 25px; cursor: pointer; font-size: 1.3rem; color: #94a3b8; }
+
+        .form-group { margin-bottom: 20px; text-align: left; }
+        label { font-weight: 700; font-size: 0.9rem; display: block; margin-bottom: 10px; color: #1e293b; }
+        input, textarea { width: 100%; padding: 14px; border-radius: 15px; border: 1px solid #e2e8f0; background: #f8fafc; font-size: 0.95rem; outline: none; }
+        .stars { display: flex; justify-content: center; gap: 12px; margin-bottom: 20px; font-size: 1.8rem; color: #cbd5e1; }
+        .stars i.active { color: #ffb800; }
+        .submit-btn { background: var(--primary); color: white; border: none; width: 100%; padding: 16px; border-radius: 15px; font-weight: 800; cursor: pointer; font-size: 1rem; transition: 0.3s; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo-box">
+            <h2>SWAMI<br><span style="color:var(--primary)">VIVEKANANDA</span><br>INSTITUTE</h2>
+        </div>
+        <a href="home.html" class="nav-link"><i class="fa-solid fa-house"></i> HOME</a>
+        <a href="library.html" class="nav-link"><i class="fa-solid fa-book"></i> LIBRARY</a>
+        <a href="course.html" class="nav-link"><i class="fa-solid fa-graduation-cap"></i> COURSE</a>
+        <a href="store.html" class="nav-link"><i class="fa-solid fa-bag-shopping"></i> STORE</a>
+        <a href="test.html" class="nav-link"><i class="fa-solid fa-file-lines"></i> TEST</a>
+        <a href="daily_quiz.html" class="nav-link"><i class="fa-solid fa-stopwatch"></i> DAILY QUIZ</a>
+        <a href="result.html" class="nav-link"><i class="fa-solid fa-chart-simple"></i> RESULT</a>
+        <a href="complaint.html" class="nav-link active"><i class="fa-solid fa-circle-exclamation"></i> COMPLAINT</a>
+        
+        <div class="owner-tag">Owner: <b>Prashant Jangra</b></div>
+        <a onclick="logout()" style="color:#ef4444; padding: 15px; cursor: pointer; font-weight: 700; font-size: 0.85rem; text-decoration: none;"><i class="fa-solid fa-right-from-bracket"></i> LOGOUT</a>
+    </div>
+
+    <div class="main-wrapper">
+        <div class="header-section">
+            <h1>Support Center</h1>
+            <p>Hello, how can we help you today?</p>
+        </div>
+
+        <div class="support-grid">
+            <div class="support-card" onclick="openModal('about-modal')">
+                <i class="fa-solid fa-circle-info"></i>
+                <h3>ABOUT</h3>
+                <p>Learn more about SVI mission and platform details.</p>
+            </div>
+
+            <div class="support-card" onclick="openModal('rate-modal')">
+                <i class="fa-solid fa-star"></i>
+                <h3>RATE US</h3>
+                <p>Share your feedback and rate your experience with us.</p>
+            </div>
+
+            <div class="support-card" onclick="openModal('exam-modal')">
+                <i class="fa-solid fa-file-pen"></i>
+                <h3>EXAM ISSUE</h3>
+                <p>Report issues regarding Tests, Results or Daily Quizzes.</p>
+            </div>
+
+            <div class="support-card" onclick="openModal('login-modal')">
+                <i class="fa-solid fa-user-lock"></i>
+                <h3>LOGIN ISSUE</h3>
+                <p>Problems with account access or profile settings.</p>
+            </div>
+
+            <div class="support-card" onclick="openModal('tech-modal')">
+                <i class="fa-solid fa-gears"></i>
+                <h3>TECHNICAL</h3>
+                <p>Report bugs, app lags or video playback errors.</p>
+            </div>
+
+            <div class="support-card admin-card" onclick="openModal('admin-modal')">
+                <i class="fa-solid fa-screwdriver-wrench"></i>
+                <h3>CONTROL ROOM</h3>
+                <p>Access admin management panel (Authorized Only).</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="admin-modal" class="modal">
+        <div class="modal-content" style="text-align: center;">
+            <span class="close-modal" onclick="closeAll()"><i class="fa-solid fa-xmark"></i></span>
+            <i class="fa-solid fa-shield-halved" style="font-size: 3rem; color: var(--primary); margin-bottom: 15px;"></i>
+            <h2 style="margin-bottom:25px; font-weight:800;">Admin Login</h2>
+            <div class="form-group">
+                <input type="text" id="adminUser" placeholder="Enter User ID">
+            </div>
+            <div class="form-group">
+                <input type="password" id="adminPass" placeholder="Enter Password">
+            </div>
+            <button class="submit-btn" onclick="checkAdminAuth()">VERIFY & ENTER</button>
+        </div>
+    </div>
+
+    <div id="about-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeAll()"><i class="fa-solid fa-xmark"></i></span>
+            <h2 style="margin-bottom:20px; font-weight:800;">About <span style="color:var(--primary)">SVI</span></h2>
+            <p style="color:#475569; font-size:1rem; line-height:1.7;">
+                Swami Vivekananda Institute (SVI) is a premier digital learning platform dedicated to helping students crack competitive exams. Our goal is to provide high-quality education at your fingertips.
+                <br><br><b>Owner:</b> Prashant Jangra<br><b>Status:</b> Premium Verified
+            </p>
+        </div>
+    </div>
+
+    <div id="complaint-form" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeAll()"><i class="fa-solid fa-xmark"></i></span>
+            <h2 id="modal-title" style="margin-bottom:25px; font-weight:800;">Support Form</h2>
+            <div id="star-box" style="display:none;">
+                <label>Your Rating</label>
+                <div class="stars" id="rating-stars">
+                    <i class="fa-solid fa-star" onclick="setRate(1)"></i>
+                    <i class="fa-solid fa-star" onclick="setRate(2)"></i>
+                    <i class="fa-solid fa-star" onclick="setRate(3)"></i>
+                    <i class="fa-solid fa-star" onclick="setRate(4)"></i>
+                    <i class="fa-solid fa-star" onclick="setRate(5)"></i>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea id="comp-desc" rows="4" placeholder="Please describe your issue in detail..."></textarea>
+            </div>
+            <div class="form-group" id="file-box">
+                <label>Attach Screenshot (Optional)</label>
+                <input type="file" id="comp-file" accept="image/*">
+            </div>
+            <button class="submit-btn" id="sub-btn" onclick="submitData()">SUBMIT TO ADMIN</button>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+
+    <script>
+        const firebaseConfig = { 
+            apiKey: "AIzaSyAtEfSEGXmgY5JdcKDuCAxSI4GnEsla39Q", 
+            authDomain: "mypremiumedtech-86e95.firebaseapp.com", 
+            projectId: "mypremiumedtech-86e95" 
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        let currentCategory = "";
+        let selectedStars = 0;
+
+        function openModal(type) {
+            if(type === 'about-modal') {
+                document.getElementById('about-modal').style.display = 'flex';
+            } else if(type === 'admin-modal') {
+                document.getElementById('admin-modal').style.display = 'flex';
+            } else {
+                document.getElementById('complaint-form').style.display = 'flex';
+                // ... rest of your original logic
+                const title = document.getElementById('modal-title');
+                const starBox = document.getElementById('star-box');
+                const fileBox = document.getElementById('file-box');
+                starBox.style.display = "none";
+                fileBox.style.display = "block";
+
+                if(type === 'rate-modal') {
+                    title.innerText = "Rate Experience";
+                    starBox.style.display = "block";
+                    fileBox.style.display = "none";
+                    currentCategory = "Feedback/Rating";
+                } else if(type === 'exam-modal') {
+                    title.innerText = "Exam/Quiz Support";
+                    currentCategory = "Exam Issue";
+                } else if(type === 'login-modal') {
+                    title.innerText = "Account Support";
+                    currentCategory = "Login/Profile Issue";
+                } else {
+                    title.innerText = "Technical Support";
+                    currentCategory = "Technical Issue";
+                }
+            }
+        }
+
+        function checkAdminAuth() {
+            const user = document.getElementById('adminUser').value;
+            const pass = document.getElementById('adminPass').value;
+            if(user === "Prashant18" && pass === "PRASHANT@90532") {
+                window.location.href = "admin_index.html"; 
+            } else {
+                alert("Access Denied! Incorrect Credentials.");
+                closeAll();
+            }
+        }
+
+        function setRate(n) {
+            selectedStars = n;
+            const stars = document.querySelectorAll('#rating-stars i');
+            stars.forEach((s, idx) => s.classList.toggle('active', idx < n));
+        }
+
+        function submitData() {
+            const desc = document.getElementById('comp-desc').value;
+            const fileInput = document.getElementById('comp-file');
+            const btn = document.getElementById('sub-btn');
+            if(!desc) return alert("Please provide some details!");
+            btn.disabled = true;
+            btn.innerText = "SUBMITTING...";
+
+            const saveRequest = (fileBase64 = null) => {
+                db.collection("complaints").add({
+                    studentName: sessionStorage.getItem("userName") || "Registered Student",
+                    category: currentCategory,
+                    rating: selectedStars,
+                    message: desc,
+                    attachment: fileBase64,
+                    status: "Pending",
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                }).then(() => {
+                    alert("Thank you! Your request has been sent to Admin.");
+                    location.reload();
+                }).catch(err => {
+                    alert("Error: " + err.message);
+                    btn.disabled = false;
+                });
+            };
+
+            if(fileInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = () => saveRequest(reader.result);
+                reader.readAsDataURL(fileInput.files[0]);
+            } else {
+                saveRequest();
+            }
+        }
+
+        function closeAll() {
+            document.querySelectorAll('.modal').forEach(m => m.style.display = 'none');
+            document.getElementById('adminUser').value = "";
+            document.getElementById('adminPass').value = "";
+        }
+
+        function logout() {
+            sessionStorage.clear();
+            window.location.href = "index.html";
+        }
+    </script>
+</body>
+</html>

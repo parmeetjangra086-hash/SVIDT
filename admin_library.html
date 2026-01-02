@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SVI Admin | Library Manager</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+    <style>
+        :root { --primary: #ff6b00; --bg: #f4f7fe; --sidebar-w: 280px; --card-shadow: 0 15px 35px rgba(0,0,0,0.05); }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        body { background: var(--bg); display: flex; overflow-x: hidden; }
+
+        /* --- SIDEBAR --- */
+        .sidebar { width: var(--sidebar-w); background: white; height: 100vh; position: fixed; padding: 30px 20px; border-right: 1px solid #e0e0e0; display: flex; flex-direction: column; overflow-y: auto; }
+        .logo-section { margin-bottom: 30px; border-left: 5px solid var(--primary); padding-left: 15px; }
+        .logo-section h2 { font-size: 1.1rem; color: #1a1a1a; font-weight: 800; text-transform: uppercase; }
+        
+        .menu-label { font-size: 0.65rem; color: #94a3b8; font-weight: 800; margin: 15px 0 8px 10px; text-transform: uppercase; letter-spacing: 1px; }
+        .nav-item { display: flex; align-items: center; padding: 12px 18px; color: #64748b; text-decoration: none; border-radius: 12px; margin-bottom: 4px; font-weight: 600; transition: 0.3s; font-size: 0.95rem; }
+        .nav-item:hover, .nav-item.active { background: #fff1e6; color: var(--primary); }
+        .nav-item i { margin-right: 15px; width: 20px; text-align: center; font-size: 1.1rem; }
+
+        /* --- MAIN AREA --- */
+        .main-container { margin-left: var(--sidebar-w); width: calc(100% - var(--sidebar-w)); padding: 40px 60px; }
+        .page-header { margin-bottom: 30px; }
+        .page-header h1 { font-size: 2.2rem; color: #1e293b; font-weight: 800; }
+        .page-header span { color: var(--primary); }
+
+        .admin-card { background: white; border-radius: 28px; padding: 40px; box-shadow: var(--card-shadow); max-width: 900px; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-bottom: 25px; }
+        label { display: block; margin-bottom: 10px; font-weight: 700; color: #475569; font-size: 0.85rem; text-transform: uppercase; }
+        input, select { width: 100%; padding: 15px 20px; border-radius: 14px; border: 2px solid #f1f5f9; background: #f8fafc; outline: none; transition: 0.3s; font-size: 1rem; }
+        input:focus { border-color: var(--primary); background: white; }
+
+        .btn-publish { background: var(--primary); color: white; border: none; padding: 18px; border-radius: 16px; font-weight: 800; font-size: 1.1rem; cursor: pointer; width: 100%; transition: 0.3s; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 10px 20px rgba(255,107,0,0.2); }
+        .btn-publish:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(255,107,0,0.3); }
+        
+        /* Status message styling */
+        #statusMsg { margin-top: 15px; text-align: center; font-weight: 600; display: none; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo-section"><h2>SVI ADMIN<br><span style="color:var(--primary)">CONTROL CENTER</span></h2></div>
+        
+        <div class="menu-label">Main Management</div>
+        <a href="admin_index.html" class="nav-item"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+        <a href="admin_students.html" class="nav-item"><i class="fa-solid fa-users"></i> Students List</a>
+
+        <div class="menu-label">Content Control</div>
+        <a href="admin_library.html" class="nav-item active"><i class="fa-solid fa-book-open"></i> Manage Library</a>
+        <a href="admin_courses.html" class="nav-item"><i class="fa-solid fa-play"></i> Batches & Videos</a>
+        <a href="admin_store.html" class="nav-item"><i class="fa-solid fa-store"></i> Digital Store</a>
+
+        <div class="menu-label">Examination</div>
+        <a href="admin_tests.html" class="nav-item"><i class="fa-solid fa-file-lines"></i> Test Series</a>
+        <a href="admin_quiz.html" class="nav-item"><i class="fa-solid fa-stopwatch"></i> Daily Quiz</a>
+        <a href="admin_results.html" class="nav-item"><i class="fa-solid fa-poll-h"></i> View Results</a>
+    </div>
+
+    <div class="main-container">
+        <div class="page-header">
+            <h1>Library <span>Manager</span></h1>
+            <p style="color:#64748b;">Upload books and notes to the student portal.</p>
+        </div>
+
+        <div class="admin-card">
+            <div class="form-grid">
+                <div>
+                    <label>Category</label>
+                    <select id="libType">
+                        <option value="BOOKS">BOOKS</option>
+                        <option value="NOTES">NOTES</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Select Subject</label>
+                    <select id="libSubject">
+                        <option value="HISTORY">HISTORY</option>
+                        <option value="HINDI">HINDI</option>
+                        <option value="MATHS">MATHS</option>
+                        <option value="GK">GK</option>
+                        <option value="REASONING">REASONING</option>
+                    </select>
+                </div>
+            </div>
+            <div style="margin-bottom:20px;">
+                <label>Title Name</label>
+                <input type="text" id="libTitle" placeholder="Ex: SSC GD Complete Guide">
+            </div>
+            <div style="margin-bottom:25px;">
+                <label>PDF Link (URL)</label>
+                <input type="text" id="libLink" placeholder="Paste Google Drive or PDF link here...">
+            </div>
+            <button class="btn-publish" id="publishBtn" onclick="uploadLibrary()">
+                <i class="fa-solid fa-cloud-arrow-up"></i> PUBLISH TO STUDENT PORTAL
+            </button>
+            <div id="statusMsg"></div>
+        </div>
+    </div>
+
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = { 
+            apiKey: "AIzaSyAtEfSEGXmgY5JdcKDuCAxSI4GnEsla39Q", 
+            authDomain: "mypremiumedtech-86e95.firebaseapp.com", 
+            projectId: "mypremiumedtech-86e95", 
+            storageBucket: "mypremiumedtech-86e95.firebasestorage.app", 
+            messagingSenderId: "973359933968", 
+            appId: "1:973359933968:web:f7a651200918ee03737895"
+        };
+        
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        async function uploadLibrary() {
+            const type = document.getElementById('libType').value;
+            const subject = document.getElementById('libSubject').value;
+            const title = document.getElementById('libTitle').value;
+            const link = document.getElementById('libLink').value;
+            const btn = document.getElementById('publishBtn');
+            const status = document.getElementById('statusMsg');
+
+            if(!title || !link) { 
+                alert("Bhai, Title or Link fill krna jaruri hai!"); 
+                return; 
+            }
+
+            // Button Disable logic
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> PUBLISHING...';
+            status.style.display = "block";
+            status.style.color = "blue";
+            status.innerText = "Wait, processing your request...";
+
+            try {
+                // Database में डेटा जोड़ना
+                await db.collection("library").add({ 
+                    category: type, 
+                    subject: subject, 
+                    title: title, 
+                    pdfUrl: link, 
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp() 
+                });
+
+                status.style.color = "green";
+                status.innerText = "Done! Content is now live in Student Library.";
+                alert("Published Successfully!");
+
+                // Inputs clear करना
+                document.getElementById('libTitle').value = ""; 
+                document.getElementById('libLink').value = "";
+
+            } catch (error) {
+                console.error("Error adding document: ", error);
+                status.style.color = "red";
+                status.innerText = "Error: " + error.message;
+                alert("Kuch gadbad ho gayi!");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> PUBLISH TO STUDENT PORTAL';
+            }
+        }
+    </script>
+</body>
+</html>

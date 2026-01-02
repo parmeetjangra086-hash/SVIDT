@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SVIST | Premium Reader</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&display=swap" rel="stylesheet">
+    <style>
+        body { margin: 0; background: #1a1a1a; font-family: 'Outfit', sans-serif; }
+        .reader-header { background: #fff; padding: 15px 25px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
+        .back-btn { text-decoration: none; color: #ff6b00; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+        .pdf-container { width: 100%; height: calc(100vh - 65px); border: none; }
+    </style>
+</head>
+<body>
+    <div class="reader-header">
+        <a href="library.html" class="back-btn"> ❮ BACK TO LIBRARY</a>
+        <span style="color: #64748b;">SVIST DIGITAL READER</span>
+        <div style="width:100px;"></div> </div>
+
+    <iframe id="readerFrame" class="pdf-container" src=""></iframe>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const bookLink = params.get('book');
+        
+        if(bookLink) {
+            // Google Drive या Direct Links के लिए बेस्ट व्यूअर
+            document.getElementById('readerFrame').src = `https://docs.google.com/viewer?url=${encodeURIComponent(bookLink)}&embedded=true`;
+        } else {
+            alert("Book link not found!");
+        }
+    </script>
+</body>
+</html>

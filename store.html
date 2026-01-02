@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SVI | Digital Store</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root { --primary: #ff6b00; --bg: #f8fafc; --sidebar-width: 260px; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        body { background: var(--bg); display: flex; min-height: 100vh; overflow-x: hidden; color: #1e293b; }
+
+        /* --- SIDEBAR --- */
+        .sidebar { 
+            width: var(--sidebar-width); background: #ffffff; height: 100vh; position: fixed; 
+            left: 0; top: 0; padding: 30px 20px; border-right: 1px solid #e2e8f0; 
+            display: flex; flex-direction: column; z-index: 1000;
+        }
+        .logo-box { margin-bottom: 30px; border-left: 5px solid var(--primary); padding-left: 15px; }
+        .logo-box h2 { font-weight: 800; font-size: 1.1rem; line-height: 1.2; text-transform: uppercase; }
+        .nav-link { 
+            display: flex; align-items: center; padding: 11px 15px; color: #64748b; 
+            text-decoration: none; border-radius: 10px; margin-bottom: 5px; 
+            font-weight: 600; font-size: 0.85rem; transition: 0.2s;
+        }
+        .nav-link i { margin-right: 12px; font-size: 1rem; width: 20px; text-align: center; }
+        .nav-link:hover, .nav-link.active { background: #fff4ed; color: var(--primary); }
+        .logout-btn { margin-top: auto; color: #ef4444; cursor: pointer; font-weight: 700; padding: 12px 15px; display: flex; align-items: center; text-decoration: none; font-size: 0.9rem; }
+
+        /* --- MAIN CONTENT --- */
+        .main-wrapper { margin-left: var(--sidebar-width); width: calc(100% - var(--sidebar-width)); padding: 40px; }
+        .store-header { margin-bottom: 40px; }
+        .store-header h1 { font-size: 2.2rem; font-weight: 800; color: #1e293b; }
+        
+        .section-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .section-row h2 { font-size: 1.4rem; font-weight: 800; color: #1e293b; position: relative; padding-left: 15px; }
+        .section-row h2::before { content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 5px; height: 20px; background: var(--primary); border-radius: 10px; }
+
+        .horizontal-scroll { display: flex; overflow-x: auto; gap: 20px; padding: 10px 5px 30px 5px; scrollbar-width: none; }
+        .horizontal-scroll::-webkit-scrollbar { display: none; }
+
+        /* Product Card */
+        .product-card {
+            min-width: 260px; max-width: 260px; background: #fff; border-radius: 20px; 
+            overflow: hidden; border: 1px solid #f1f5f9; transition: 0.3s; 
+            cursor: pointer; position: relative; box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+        }
+        .product-card:hover { transform: translateY(-8px); box-shadow: 0 15px 35px rgba(0,0,0,0.08); border-color: var(--primary); }
+        .img-box { width: 100%; height: 220px; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .product-img { max-width: 100%; max-height: 100%; object-fit: contain; }
+        .product-info { padding: 20px; border-top: 1px solid #f8fafc; }
+        .product-info h3 { font-size: 0.95rem; font-weight: 600; color: #1e293b; margin-bottom: 8px; height: 40px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+        .price-box { display: flex; align-items: baseline; gap: 10px; }
+        .now-price { font-size: 1.4rem; font-weight: 800; color: var(--primary); }
+        .buy-label { font-size: 0.8rem; font-weight: 700; color: #64748b; text-transform: uppercase; margin-top: 10px; display: block; }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+    <div class="sidebar">
+        <div class="logo-box">
+            <h2>SWAMI<br><span style="color:var(--primary)">VIVEKANANDA</span><br>INSTITUTE</h2>
+        </div>
+        <a href="home.html" class="nav-link"><i class="fa-solid fa-house"></i> HOME</a>
+        <a href="library.html" class="nav-link"><i class="fa-solid fa-book"></i> LIBRARY</a>
+        <a href="course.html" class="nav-link"><i class="fa-solid fa-graduation-cap"></i> COURSE</a>
+        <a href="store.html" class="nav-link active"><i class="fa-solid fa-bag-shopping"></i> STORE</a>
+        <a href="test.html" class="nav-link"><i class="fa-solid fa-file-lines"></i> TEST</a>
+        <a href="daily_quiz.html" class="nav-link"><i class="fa-solid fa-stopwatch"></i> DAILY QUIZ</a>
+        <a href="result.html" class="nav-link"><i class="fa-solid fa-chart-simple"></i> RESULT</a>
+        <a href="complaint.html" class="nav-link"><i class="fa-solid fa-circle-exclamation"></i> COMPLAINT</a>
+        <a onclick="logout()" class="logout-btn"><i class="fa-solid fa-right-from-bracket"></i> LOGOUT</a>
+    </div>
+
+    <div class="main-wrapper">
+        <div class="store-header">
+            <h1>SVI Digital <span style="color:var(--primary)">Store</span></h1>
+            <p><i class="fa-solid fa-bolt" style="color: var(--primary);"></i> Premium Study Material & Printed Books</p>
+        </div>
+
+        <div class="section-row">
+            <h2>Recommended Books</h2>
+        </div>
+        <div class="horizontal-scroll" id="books-list">
+            <p style="color:#94a3b8; padding: 20px;">Loading books...</p>
+        </div>
+
+        <div class="section-row" style="margin-top: 40px;">
+            <h2>Premium Printed Notes</h2>
+        </div>
+        <div class="horizontal-scroll" id="notes-list">
+            <p style="color:#94a3b8; padding: 20px;">Loading notes...</p>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyAtEfSEGXmgY5JdcKDuCAxSI4GnEsla39Q",
+            authDomain: "mypremiumedtech-86e95.firebaseapp.com",
+            projectId: "mypremiumedtech-86e95"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        function loadStoreData() {
+            // एडमिन पैनल वाले "store" कलेक्शन से डेटा उठाना
+            db.collection("store").orderBy("timestamp", "desc").onSnapshot(snap => {
+                const booksList = document.getElementById('books-list');
+                const notesList = document.getElementById('notes-list');
+                
+                booksList.innerHTML = '';
+                notesList.innerHTML = '';
+
+                if(snap.empty) {
+                    booksList.innerHTML = '<p style="color:#94a3b8">No books available yet.</p>';
+                    notesList.innerHTML = '<p style="color:#94a3b8">No notes available yet.</p>';
+                    return;
+                }
+
+                snap.forEach(doc => {
+                    const item = doc.data();
+                    const card = `
+                        <div class="product-card" onclick="window.open('${item.buyLink}', '_blank')">
+                            <div class="img-box"><img src="${item.image}" class="product-img"></div>
+                            <div class="product-info">
+                                <h3>${item.name}</h3>
+                                <div class="price-box">
+                                    <span class="now-price">₹${item.price}</span>
+                                </div>
+                                <span class="buy-label"><i class="fa-solid fa-cart-shopping"></i> Buy Now</span>
+                            </div>
+                        </div>`;
+
+                    // कैटेगरी के हिसाब से अलग-अलग रो (Row) में डालना
+                    if(item.category === "BOOKS") {
+                        booksList.innerHTML += card;
+                    } else if(item.category === "NOTES") {
+                        notesList.innerHTML += card;
+                    }
+                });
+            });
+        }
+
+        function logout() { 
+            sessionStorage.clear();
+            firebase.auth().signOut().then(() => { window.location.href = "index.html"; }); 
+        }
+
+        window.onload = loadStoreData;
+    </script>
+</body>
+</html>

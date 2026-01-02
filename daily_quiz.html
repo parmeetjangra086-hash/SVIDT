@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SVI | Daily Quiz</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+    <style>
+        :root { 
+            --primary: #ff6b00; 
+            --bg: #f8fafc; 
+            --sidebar-width: 260px; 
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        body { background: var(--bg); color: #1e293b; display: flex; min-height: 100vh; overflow-x: hidden; }
+
+        /* --- SIDEBAR --- */
+        .sidebar { 
+            width: var(--sidebar-width); background: #ffffff; height: 100vh; position: fixed; 
+            left: 0; top: 0; padding: 30px 20px; border-right: 1px solid #e2e8f0; 
+            display: flex; flex-direction: column; z-index: 1000;
+        }
+        .logo-box { margin-bottom: 30px; border-left: 5px solid var(--primary); padding-left: 15px; }
+        .logo-box h2 { font-weight: 800; font-size: 1.1rem; line-height: 1.2; text-transform: uppercase; }
+        .nav-link { 
+            display: flex; align-items: center; padding: 11px 15px; color: #64748b; 
+            text-decoration: none; border-radius: 10px; margin-bottom: 5px; 
+            font-weight: 600; font-size: 0.85rem; transition: 0.2s;
+        }
+        .nav-link i { margin-right: 12px; font-size: 1rem; width: 20px; text-align: center; }
+        .nav-link:hover, .nav-link.active { background: #fff4ed; color: var(--primary); }
+        .logout-btn { margin-top: auto; color: #ef4444; cursor: pointer; font-weight: 700; padding: 12px 15px; display: flex; align-items: center; font-size: 0.9rem; }
+
+        /* --- MAIN CONTENT --- */
+        .main-wrapper { 
+            margin-left: var(--sidebar-width); width: calc(100% - var(--sidebar-width)); padding: 40px; 
+        }
+        .header { margin-bottom: 35px; }
+        .header h1 { font-size: 1.8rem; font-weight: 800; }
+
+        /* Loader Style */
+        #loader { text-align: center; padding: 50px; color: var(--primary); font-weight: 600; }
+
+        .quiz-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 25px; }
+        .quiz-card { 
+            background: white; border-radius: 25px; padding: 30px; border: 1px solid #f1f5f9; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03); transition: 0.3s; cursor: pointer;
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .quiz-card:hover { transform: translateY(-5px); border-color: var(--primary); }
+        .quiz-icon { width: 50px; height: 50px; background: #fff4ed; border-radius: 15px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; color: var(--primary); font-size: 1.4rem; }
+        .quiz-card h3 { font-size: 1.2rem; font-weight: 800; margin-bottom: 12px; color: #1e293b; }
+        
+        .quiz-meta { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+        .meta-item { display: flex; align-items: center; gap: 10px; color: #64748b; font-size: 0.85rem; font-weight: 600; }
+        .meta-item i { color: var(--primary); font-size: 0.9rem; width: 15px; }
+
+        .btn-start { 
+            width: 100%; padding: 12px; background: #1e293b; color: white; border: none; 
+            border-radius: 12px; font-weight: 700; font-size: 0.85rem; cursor: pointer; transition: 0.2s;
+        }
+        .quiz-card:hover .btn-start { background: var(--primary); }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo-box"><h2>SWAMI<br><span style="color:var(--primary)">VIVEKANANDA</span><br>INSTITUTE</h2></div>
+        <a href="home.html" class="nav-link"><i class="fa-solid fa-house"></i> HOME</a>
+        <a href="library.html" class="nav-link"><i class="fa-solid fa-book"></i> LIBRARY</a>
+        <a href="course.html" class="nav-link"><i class="fa-solid fa-graduation-cap"></i> COURSE</a>
+        <a href="store.html" class="nav-link"><i class="fa-solid fa-bag-shopping"></i> STORE</a>
+        <a href="test.html" class="nav-link"><i class="fa-solid fa-file-lines"></i> TEST</a>
+        <a href="daily_quiz.html" class="nav-link active"><i class="fa-solid fa-stopwatch"></i> DAILY QUIZ</a>
+        <a href="result.html" class="nav-link"><i class="fa-solid fa-chart-simple"></i> RESULT</a>
+        <a href="complaint.html" class="nav-link"><i class="fa-solid fa-circle-exclamation"></i> COMPLAINT</a>
+        <div class="logout-btn"><i class="fa-solid fa-right-from-bracket"></i> &nbsp; LOGOUT</div>
+    </div>
+
+    <div class="main-wrapper">
+        <div class="header">
+            <h1>Daily <span style="color:var(--primary)">Quiz</span> Challenge</h1>
+            <p style="color:#64748b; margin-top:5px;">New quizzes every day to sharpen your mind.</p>
+        </div>
+
+        <div id="loader"><i class="fa-solid fa-spinner fa-spin"></i> Loading Batches...</div>
+        <div class="quiz-grid" id="batchContainer">
+            </div>
+    </div>
+
+    <script>
+        // Firebase Config (Must match your project)
+        const firebaseConfig = {
+            apiKey: "AIzaSyAtEfSEGXmgY5JdcKDuCAxSI4GnEsla39Q",
+            authDomain: "mypremiumedtech-86e95.firebaseapp.com",
+            projectId: "mypremiumedtech-86e95",
+            storageBucket: "mypremiumedtech-86e95.firebasestorage.app",
+            messagingSenderId: "973359933968",
+            appId: "1:973359933968:web:f7a651200918ee03737895"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // 1. Load Dynamic Batches from Firestore
+        function fetchBatches() {
+            const container = document.getElementById('batchContainer');
+            const loader = document.getElementById('loader');
+
+            db.collection("batches").orderBy("createdAt", "desc").onSnapshot((snapshot) => {
+                loader.style.display = "none";
+                container.innerHTML = ""; // Clear existing
+
+                if (snapshot.empty) {
+                    container.innerHTML = "<p>No batches available today.</p>";
+                    return;
+                }
+
+                snapshot.forEach((doc) => {
+                    const batch = doc.data();
+                    const batchName = batch.name;
+                    // Format Date (Optional)
+                    const dateStr = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+
+                    const cardHtml = `
+                        <div class="quiz-card" onclick="startQuiz('${batchName}')">
+                            <div class="quiz-icon"><i class="fa-solid fa-bolt"></i></div>
+                            <h3>${batchName}</h3>
+                            <div class="quiz-meta">
+                                <div class="meta-item"><i class="fa-regular fa-calendar"></i> Available Now</div>
+                                <div class="meta-item"><i class="fa-regular fa-clock"></i> Daily Practice</div>
+                                <div class="meta-item"><i class="fa-solid fa-list-check"></i> Mixed Questions</div>
+                            </div>
+                            <button class="btn-start">ATTEMPT QUIZ</button>
+                        </div>
+                    `;
+                    container.innerHTML += cardHtml;
+                });
+            });
+        }
+
+        // 2. Redirect to Quiz Screen with Batch Info
+        function startQuiz(batchName) {
+            // Hum batch ka naam URL parameter mein bhej rahe hain taaki screen pe sahi question load ho
+            window.location.href = `daily_quiz_screen.html?batch=${encodeURIComponent(batchName)}`;
+        }
+
+        window.onload = fetchBatches;
+    </script>
+</body>
+</html>

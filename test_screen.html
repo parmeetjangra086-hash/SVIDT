@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SVI | Live Examination</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+
+    <style>
+        :root { --primary: #ff6b00; --bg: #f0f2f5; --dark: #1e293b; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        body { background: var(--bg); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+        .test-header { background: #fff; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; }
+        .subject-tabs { display: flex; gap: 10px; }
+        .sub-tab { padding: 8px 20px; border-radius: 8px; background: #f1f5f9; font-weight: 700; font-size: 0.85rem; color: #64748b; cursor: pointer; transition: 0.3s; border:none; }
+        .sub-tab.active { background: var(--primary); color: white; }
+        .timer-box { display: flex; align-items: center; gap: 10px; background: #fff1f1; padding: 8px 20px; border-radius: 10px; border: 1px solid #fee2e2; color: #ef4444; font-weight: 800; }
+
+        .test-layout { display: flex; flex: 1; overflow: hidden; }
+        .question-section { flex: 1; padding: 40px; overflow-y: auto; background: white; }
+        .q-number { font-size: 1.1rem; font-weight: 800; color: var(--primary); margin-bottom: 10px; display: block; }
+        .q-text { font-size: 1.3rem; font-weight: 600; color: var(--dark); line-height: 1.5; margin-bottom: 30px; }
+
+        .option { padding: 15px 20px; border: 2px solid #f1f5f9; border-radius: 15px; cursor: pointer; margin-bottom: 12px; font-weight: 600; display: flex; gap: 15px; transition: 0.2s; }
+        .option:hover { background: #f8fafc; border-color: #cbd5e1; }
+        .option.selected { border-color: var(--primary); background: #fff4ed; color: var(--primary); }
+
+        .question-palette { width: 320px; background: #fff; border-left: 2px solid #e2e8f0; display: flex; flex-direction: column; }
+        .palette-grid { padding: 20px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; overflow-y: auto; flex: 1; }
+        .q-box { height: 40px; border-radius: 8px; border: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: center; font-weight: 700; cursor: pointer; font-size: 0.85rem; }
+        .q-box.current { border: 2px solid var(--primary); color: var(--primary); }
+        .q-box.answered { background: #22c55e !important; color: white !important; border: none; }
+
+        .test-footer { padding: 20px 40px; background: #fff; border-top: 2px solid #e2e8f0; display: flex; justify-content: space-between; }
+        .btn { padding: 12px 25px; border-radius: 10px; font-weight: 700; border: none; cursor: pointer; text-transform: uppercase; transition: 0.3s; }
+        .btn-next { background: var(--primary); color: white; }
+        .btn-submit { background: #1e293b; color: white; width: 90%; margin: 10px auto; }
+        
+        #loader { position: fixed; inset: 0; background: white; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 2000; }
+    </style>
+</head>
+<body>
+
+    <div id="loader">
+        <i class="fa-solid fa-circle-notch fa-spin fa-3x" style="color:var(--primary); margin-bottom: 20px;"></i>
+        <h2 id="loadingText">Fetching your exam questions...</h2>
+    </div>
+
+    <header class="test-header">
+        <div class="subject-tabs" id="subject-tabs"></div>
+        <div class="timer-box"><i class="fa-solid fa-clock"></i> <span id="timer">--:--</span></div>
+    </header>
+
+    <div class="test-layout">
+        <main class="question-section">
+            <span class="q-number" id="display-q-id">Question No. --</span>
+            <div class="q-text" id="display-q-text">Select a question to begin.</div>
+            <div class="options-list" id="options-container"></div>
+        </main>
+
+        <aside class="question-palette">
+            <div style="padding: 20px; font-weight: 800; border-bottom: 1px solid #eee;">QUESTION PALETTE</div>
+            <div class="palette-grid" id="palette"></div>
+            <button class="btn btn-submit" onclick="finalSubmit()">FINAL SUBMIT</button>
+        </aside>
+    </div>
+
+    <footer class="test-footer">
+        <button class="btn" style="background:#f1f5f9" onclick="prevQuestion()">PREVIOUS</button>
+        <button class="btn btn-next" onclick="saveAndNext()">SAVE & NEXT</button>
+    </footer>
+
+    <script>
+        // --- FIREBASE CONFIGURATION ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyAtEfSEGXmgY5JdcKDuCAxSI4GnEsla39Q",
+            authDomain: "mypremiumedtech-86e95.firebaseapp.com",
+            projectId: "mypremiumedtech-86e95",
+            storageBucket: "mypremiumedtech-86e95.firebasestorage.app",
+            messagingSenderId: "973359933968",
+            appId: "1:973359933968:web:f7a651200918ee03737895"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        const params = new URLSearchParams(window.location.search);
+        const examName = params.get('exam');
+        const batchName = params.get('batch');
+
+        let examQuestions = []; 
+        let subjectsMap = {};   
+        let currentSub = '';
+        let currentIdx = 0;
+        let userAnswers = {};   
+        let timeRemaining = 3600; 
+
+        async function fetchExamData() {
+            if(!examName || !batchName) return alert("Exam parameters missing!");
+            try {
+                const snapshot = await db.collection("published_tests")
+                    .where("batchName", "==", batchName)
+                    .where("examName", "==", examName)
+                    .get();
+
+                if(snapshot.empty) {
+                    document.getElementById('loadingText').innerText = "No questions found.";
+                    return;
+                }
+
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    const sub = data.subject || 'General';
+                    if(!subjectsMap[sub]) subjectsMap[sub] = [];
+                    subjectsMap[sub].push({ id: doc.id, ...data });
+                    examQuestions.push({ id: doc.id, ...data });
+                });
+                setupExam();
+            } catch (err) {
+                console.error(err);
+                alert("Error loading questions!");
+            }
+        }
+
+        function setupExam() {
+            const tabContainer = document.getElementById('subject-tabs');
+            const subs = Object.keys(subjectsMap);
+            tabContainer.innerHTML = '';
+            subs.forEach((s, i) => {
+                const btn = document.createElement('button');
+                btn.className = `sub-tab ${i === 0 ? 'active' : ''}`;
+                btn.innerText = s;
+                btn.onclick = () => switchSubject(s);
+                tabContainer.appendChild(btn);
+            });
+            currentSub = subs[0];
+            const palette = document.getElementById('palette');
+            palette.innerHTML = '';
+            examQuestions.forEach((q, i) => {
+                palette.innerHTML += `<div class="q-box" id="p-box-${q.id}" onclick="jumpByPalette('${q.id}')">${i + 1}</div>`;
+            });
+            document.getElementById('loader').style.display = 'none';
+            startTimer();
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const qData = subjectsMap[currentSub][currentIdx];
+            document.getElementById('display-q-id').innerText = `Question No. ${examQuestions.findIndex(x => x.id === qData.id) + 1}`;
+            document.getElementById('display-q-text').innerText = qData.question;
+            const optCont = document.getElementById('options-container');
+            optCont.innerHTML = '';
+            ['A', 'B', 'C', 'D'].forEach(key => {
+                const optText = qData.options[key];
+                if(optText) {
+                    const isSel = userAnswers[qData.id] === key ? 'selected' : '';
+                    optCont.innerHTML += `<div class="option ${isSel}" onclick="selectOption('${qData.id}', '${key}')"><strong>${key}.</strong> ${optText}</div>`;
+                }
+            });
+            document.querySelectorAll('.q-box').forEach(b => b.classList.remove('current'));
+            document.getElementById(`p-box-${qData.id}`).classList.add('current');
+        }
+
+        function selectOption(qId, val) {
+            userAnswers[qId] = val;
+            document.getElementById(`p-box-${qId}`).classList.add('answered');
+            loadQuestion();
+        }
+
+        function switchSubject(sub) {
+            currentSub = sub; currentIdx = 0;
+            document.querySelectorAll('.sub-tab').forEach(t => t.classList.toggle('active', t.innerText === sub));
+            loadQuestion();
+        }
+
+        function saveAndNext() {
+            if(currentIdx < subjectsMap[currentSub].length - 1) {
+                currentIdx++; loadQuestion();
+            } else {
+                const subs = Object.keys(subjectsMap);
+                let nextSubIdx = subs.indexOf(currentSub) + 1;
+                if(nextSubIdx < subs.length) switchSubject(subs[nextSubIdx]);
+                else alert("Last question of the test.");
+            }
+        }
+
+        function prevQuestion() { if(currentIdx > 0) { currentIdx--; loadQuestion(); } }
+
+        function jumpByPalette(qId) {
+            for(let sub in subjectsMap) {
+                let found = subjectsMap[sub].findIndex(q => q.id === qId);
+                if(found !== -1) {
+                    currentSub = sub; currentIdx = found;
+                    document.querySelectorAll('.sub-tab').forEach(t => t.classList.toggle('active', t.innerText === sub));
+                    loadQuestion(); return;
+                }
+            }
+        }
+
+        function startTimer() {
+            const timerDisplay = document.getElementById('timer');
+            const interval = setInterval(() => {
+                let m = Math.floor(timeRemaining / 60);
+                let s = timeRemaining % 60;
+                timerDisplay.innerText = `${m}:${s < 10 ? '0'+s : s}`;
+                if(timeRemaining <= 0) { clearInterval(interval); finalSubmit(true); }
+                timeRemaining--;
+            }, 1000);
+        }
+
+        // --- UPDATED FINAL SUBMIT (DATABASE NAME LOGIC) ---
+        async function finalSubmit(auto = false) {
+            if(!auto && !confirm("Are you sure you want to submit the test?")) return;
+
+            try {
+                let correct = 0;
+                let total = examQuestions.length;
+                examQuestions.forEach(q => {
+                    if(userAnswers[q.id] === q.correct) correct++;
+                });
+
+                const percentage = ((correct / total) * 100).toFixed(2);
+                const user = firebase.auth().currentUser;
+
+                if(!user) {
+                    alert("User not logged in! Please login again.");
+                    return;
+                }
+
+                // 1. Database ('students' collection) से नाम ढूँढना
+                let studentRealName = "Student";
+                const studentDoc = await db.collection("students")
+                    .where("email", "==", user.email)
+                    .get();
+
+                if (!studentDoc.empty) {
+                    // अगर डेटाबेस में मिल गया, तो वही नाम उठाओ (जैसे: DINESH KUMAR)
+                    studentRealName = studentDoc.docs[0].data().name;
+                } else {
+                    // अगर डेटाबेस में नहीं मिला, तो ईमेल का इस्तेमाल करो
+                    studentRealName = user.email.split('@')[0].toUpperCase();
+                }
+
+                const resultData = {
+                    studentId: user.uid,
+                    studentName: studentRealName, // अब असली नाम सेव होगा
+                    studentEmail: user.email,
+                    batchName: batchName || "General",
+                    examName: examName || "Main Exam",
+                    score: correct,
+                    total: total,
+                    percentage: percentage,
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                };
+
+                // 2. 'exam_results' में रिजल्ट सेव करना
+                await db.collection("exam_results").add(resultData);
+                
+                alert(`Test Submitted Successfully, ${studentRealName}!`);
+                window.location.href = "result.html";
+
+            } catch (error) {
+                console.error("Submission Error: ", error);
+                alert("Error: " + error.message);
+            }
+        }
+
+        window.onload = fetchExamData;
+    </script>
+</body>
+</html>

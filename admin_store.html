@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SVI Admin | Digital Store</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+    <style>
+        :root { 
+            --primary: #ff6b00; 
+            --bg: #f4f7fe; 
+            --sidebar-w: 280px;
+            --card-shadow: 0 15px 35px rgba(0,0,0,0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        body { background: var(--bg); display: flex; overflow-x: hidden; }
+
+        /* --- SIDEBAR --- */
+        .sidebar { 
+            width: var(--sidebar-w); background: white; height: 100vh; position: fixed; 
+            padding: 30px 20px; border-right: 1px solid #e0e0e0; display: flex; flex-direction: column;
+            overflow-y: auto;
+        }
+        .logo-section { margin-bottom: 30px; border-left: 5px solid var(--primary); padding-left: 15px; }
+        .logo-section h2 { font-size: 1.1rem; color: #1a1a1a; font-weight: 800; text-transform: uppercase; }
+
+        .menu-label { font-size: 0.65rem; color: #94a3b8; font-weight: 800; margin: 15px 0 8px 10px; text-transform: uppercase; letter-spacing: 1px; }
+        .nav-item { 
+            display: flex; align-items: center; padding: 12px 18px; color: #64748b; 
+            text-decoration: none; border-radius: 12px; margin-bottom: 4px; font-weight: 600; transition: 0.3s;
+            font-size: 0.95rem;
+        }
+        .nav-item:hover, .nav-item.active { background: #fff1e6; color: var(--primary); }
+        .nav-item i { margin-right: 15px; width: 20px; text-align: center; font-size: 1.1rem; }
+
+        /* --- MAIN AREA --- */
+        .main-container { margin-left: var(--sidebar-w); width: calc(100% - var(--sidebar-w)); padding: 40px 60px; }
+        .welcome-header { margin-bottom: 30px; }
+        .welcome-header h1 { font-size: 2.2rem; color: #1e293b; font-weight: 800; }
+        .welcome-header span { color: var(--primary); }
+        .welcome-header p { color: #64748b; margin-top: 5px; font-size: 1rem; }
+
+        /* --- CARD STYLE --- */
+        .admin-card { 
+            background: white; border-radius: 28px; padding: 40px; 
+            box-shadow: var(--card-shadow); max-width: 900px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-bottom: 25px; }
+        .input-box { margin-bottom: 20px; }
+        .input-box label { display: block; margin-bottom: 10px; font-weight: 700; color: #475569; font-size: 0.85rem; text-transform: uppercase; }
+        
+        input, select { 
+            width: 100%; padding: 15px 20px; border-radius: 14px; border: 2px solid #f1f5f9;
+            background: #f8fafc; outline: none; transition: 0.3s; font-size: 1rem; color: #1e293b;
+        }
+        input:focus, select:focus { border-color: var(--primary); background: white; }
+
+        .btn-publish { 
+            background: var(--primary); color: white; border: none; padding: 18px; 
+            border-radius: 16px; font-weight: 800; font-size: 1.1rem; cursor: pointer;
+            width: 100%; transition: 0.3s; margin-top: 10px;
+            box-shadow: 0 10px 20px rgba(255,107,0,0.2);
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        .btn-publish:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(255,107,0,0.3); }
+
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo-section"><h2>SVI ADMIN<br><span style="color:var(--primary)">CONTROL CENTER</span></h2></div>
+        
+        <div class="menu-label">Main Management</div>
+        <a href="admin_index.html" class="nav-item"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+        <a href="admin_students.html" class="nav-item"><i class="fa-solid fa-users"></i> Students List</a>
+        
+        <div class="menu-label">Content Control</div>
+        <a href="admin_library.html" class="nav-item"><i class="fa-solid fa-book-open"></i> Manage Library</a>
+        <a href="admin_courses.html" class="nav-item"><i class="fa-solid fa-play"></i> Batches & Videos</a>
+        <a href="admin_store.html" class="nav-item active"><i class="fa-solid fa-store"></i> Digital Store</a>
+        
+        <div class="menu-label">Examination</div>
+        <a href="admin_tests.html" class="nav-item"><i class="fa-solid fa-file-lines"></i> Test Series</a>
+        <a href="admin_quiz.html" class="nav-item"><i class="fa-solid fa-stopwatch"></i> Daily Quiz</a>
+        <a href="admin_results.html" class="nav-item"><i class="fa-solid fa-poll-h"></i> View Results</a>
+
+        <div class="menu-label">Support</div>
+        <a href="admin_complaints.html" class="nav-item"><i class="fa-solid fa-headset"></i> Support Center</a>
+    </div>
+
+    <div class="main-container">
+        <div class="welcome-header">
+            <h1>Digital <span>Store</span> 🛒</h1>
+            <p>List your printed books and study kits for students to purchase.</p>
+        </div>
+
+        <div class="admin-card">
+            <div class="form-grid">
+                <div class="input-box">
+                    <label>Product Category</label>
+                    <select id="itemType">
+                        <option value="BOOKS">BOOKS (Recommended Books)</option>
+                        <option value="NOTES">NOTES (Premium Printed Notes)</option>
+                    </select>
+                </div>
+                <div class="input-box">
+                    <label>Selling Price (₹)</label>
+                    <input type="number" id="itemPrice" placeholder="Ex: 499">
+                </div>
+            </div>
+
+            <div class="input-box">
+                <label>Product Full Name</label>
+                <input type="text" id="itemName" placeholder="Ex: SSC GD 2026 Selection Book">
+            </div>
+
+            <div class="input-box">
+                <label>Product Image Link</label>
+                <input type="text" id="itemImage" placeholder="Paste image URL here">
+            </div>
+
+            <div class="input-box">
+                <label>Purchase Link (Amazon/Web)</label>
+                <input type="text" id="itemLink" placeholder="https://...">
+            </div>
+
+            <button class="btn-publish" onclick="addToStore()">
+                <i class="fa-solid fa-cart-plus"></i> ADD PRODUCT TO STORE
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyAtEfSEGXmgY5JdcKDuCAxSI4GnEsla39Q",
+            authDomain: "mypremiumedtech-86e95.firebaseapp.com",
+            projectId: "mypremiumedtech-86e95",
+            storageBucket: "mypremiumedtech-86e95.firebasestorage.app",
+            messagingSenderId: "973359933968",
+            appId: "1:973359933968:web:f7a651200918ee03737895",
+            measurementId: "G-V4PYD8099B"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        async function addToStore() {
+            const type = document.getElementById('itemType').value;
+            const price = document.getElementById('itemPrice').value;
+            const name = document.getElementById('itemName').value;
+            const image = document.getElementById('itemImage').value;
+            const link = document.getElementById('itemLink').value;
+
+            if(!name || !price || !link) {
+                alert("Please fill all mandatory fields!");
+                return;
+            }
+
+            try {
+                // 'store' collection में डेटा जाएगा ताकि 'store.html' इसे आसानी से फेच कर सके
+                await db.collection("store").add({
+                    category: type,
+                    price: price,
+                    name: name,
+                    image: image,
+                    buyLink: link,
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                alert("Product is now live in the student store!");
+                location.reload();
+            } catch (e) {
+                alert("Error: " + e.message);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SVI | Test List</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+    <style>
+        :root { --primary: #ff6b00; --bg: #f8fafc; --sidebar-width: 260px; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        body { background: var(--bg); color: #1e293b; display: flex; min-height: 100vh; overflow-x: hidden; }
+
+        /* SIDEBAR (Matches your code) */
+        .sidebar { width: var(--sidebar-width); background: #ffffff; height: 100vh; position: fixed; left: 0; top: 0; padding: 30px 20px; border-right: 1px solid #e2e8f0; display: flex; flex-direction: column; z-index: 1000; }
+        .logo-box { margin-bottom: 30px; border-left: 5px solid var(--primary); padding-left: 15px; }
+        .logo-box h2 { font-weight: 800; font-size: 1.1rem; line-height: 1.2; text-transform: uppercase; }
+        .nav-link { display: flex; align-items: center; padding: 11px 15px; color: #64748b; text-decoration: none; border-radius: 10px; margin-bottom: 5px; font-weight: 600; font-size: 0.85rem; transition: 0.2s; }
+        .nav-link i { margin-right: 12px; font-size: 1rem; width: 20px; text-align: center; }
+        .nav-link:hover, .nav-link.active { background: #fff4ed; color: var(--primary); }
+        .logout-btn { margin-top: auto; color: #ef4444; cursor: pointer; font-weight: 700; padding: 12px 15px; display: flex; align-items: center; text-decoration: none; font-size: 0.9rem; }
+
+        /* MAIN CONTENT */
+        .main-wrapper { margin-left: var(--sidebar-width); width: calc(100% - var(--sidebar-width)); padding: 40px; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .header h1 { font-size: 1.8rem; font-weight: 800; }
+        .badge { background: var(--primary); color: white; padding: 6px 15px; border-radius: 100px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; }
+
+        /* Test Items List */
+        .test-list { display: flex; flex-direction: column; gap: 15px; }
+        .test-row { 
+            background: white; border-radius: 20px; padding: 20px 25px; display: flex; 
+            align-items: center; justify-content: space-between; border: 1px solid #f1f5f9; transition: 0.3s;
+        }
+        .test-row:hover { border-color: var(--primary); transform: translateX(5px); box-shadow: 0 5px 15px rgba(0,0,0,0.03); }
+        .test-info-meta { display: flex; flex-direction: column; gap: 5px; }
+        .test-info-meta h3 { font-size: 1.1rem; font-weight: 700; color: #1e293b; }
+        .meta-tags { display: flex; gap: 15px; color: #94a3b8; font-size: 0.8rem; font-weight: 600; }
+        .meta-tags i { color: var(--primary); }
+        .start-btn { background: #1e293b; color: white; padding: 10px 22px; border-radius: 12px; font-weight: 700; font-size: 0.8rem; cursor: pointer; transition: 0.2s; border: none; }
+        .test-row:hover .start-btn { background: var(--primary); }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo-box"><h2>SWAMI<br><span style="color:var(--primary)">VIVEKANANDA</span><br>INSTITUTE</h2></div>
+        <a href="home.html" class="nav-link"><i class="fa-solid fa-house"></i> HOME</a>
+        <a href="library.html" class="nav-link"><i class="fa-solid fa-book"></i> LIBRARY</a>
+        <a href="course.html" class="nav-link"><i class="fa-solid fa-graduation-cap"></i> COURSE</a>
+        <a href="store.html" class="nav-link"><i class="fa-solid fa-bag-shopping"></i> STORE</a>
+        <a href="test.html" class="nav-link active"><i class="fa-solid fa-file-lines"></i> TEST</a>
+        <a href="daily_quiz.html" class="nav-link"><i class="fa-solid fa-stopwatch"></i> DAILY QUIZ</a>
+        <a href="result.html" class="nav-link"><i class="fa-solid fa-chart-simple"></i> RESULT</a>
+        <a href="complaint.html" class="nav-link"><i class="fa-solid fa-circle-exclamation"></i> COMPLAINT</a>
+        <a onclick="logout()" class="logout-btn"><i class="fa-solid fa-right-from-bracket"></i> LOGOUT</a>
+    </div>
+
+    <div class="main-wrapper">
+        <div class="header">
+            <h1>Available <span style="color:var(--primary)">Tests</span></h1>
+            <div id="batchBadge" class="badge">Loading Batch...</div>
+        </div>
+
+        <div class="test-list" id="testListContainer">
+            <p style="padding: 20px; color: #64748b;">Finding available tests for you...</p>
+        </div>
+    </div>
+
+    <script>
+        // Firebase Config
+        const firebaseConfig = {
+            apiKey: "AIzaSyAtEfSEGXmgY5JdcKDuCAxSI4GnEsla39Q",
+            authDomain: "mypremiumedtech-86e95.firebaseapp.com",
+            projectId: "mypremiumedtech-86e95",
+            storageBucket: "mypremiumedtech-86e95.firebasestorage.app",
+            messagingSenderId: "973359933968",
+            appId: "1:973359933968:web:f7a651200918ee03737895"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // Get Batch Name from URL
+        const params = new URLSearchParams(window.location.search);
+        const selectedBatch = params.get('batch');
+        
+        if(selectedBatch) {
+            document.getElementById('batchBadge').innerText = "BATCH: " + selectedBatch;
+            loadTests(selectedBatch);
+        }
+
+        async function loadTests(batchName) {
+            const listContainer = document.getElementById('testListContainer');
+            
+            // Step 1: Fetch questions belonging to this batch
+            db.collection("published_tests")
+              .where("batchName", "==", batchName)
+              .onSnapshot((querySnapshot) => {
+                listContainer.innerHTML = "";
+                
+                if (querySnapshot.empty) {
+                    listContainer.innerHTML = "<p>No tests found in this batch yet.</p>";
+                    return;
+                }
+
+                // Step 2: Use a Map to get Unique Exam Names only
+                let uniqueExams = new Map();
+
+                querySnapshot.forEach((doc) => {
+                    const data = doc.data();
+                    if (!uniqueExams.has(data.examName)) {
+                        uniqueExams.set(data.examName, {
+                            name: data.examName,
+                            date: data.timestamp ? data.timestamp.toDate().toLocaleDateString() : "Live"
+                        });
+                    }
+                });
+
+                // Step 3: Render the list
+                uniqueExams.forEach((exam) => {
+                    const row = `
+                        <div class="test-row">
+                            <div class="test-info-meta">
+                                <h3>${exam.name}</h3>
+                                <div class="meta-tags">
+                                    <span><i class="fa-regular fa-clock"></i> 60 MINS</span>
+                                    <span><i class="fa-regular fa-calendar"></i> ${exam.date}</span>
+                                    <span><i class="fa-solid fa-list-ol"></i> MOCK TEST</span>
+                                </div>
+                            </div>
+                            <button class="start-btn" onclick="startTest('${exam.name}', '${batchName}')">START NOW</button>
+                        </div>
+                    `;
+                    listContainer.innerHTML += row;
+                });
+            });
+        }
+
+        function startTest(examName, batchName) {
+            // हम अगले स्क्रीन पर Exam Name और Batch Name दोनों भेज रहे हैं
+            location.href = `test_screen.html?exam=${encodeURIComponent(examName)}&batch=${encodeURIComponent(batchName)}`;
+        }
+
+        function logout() { sessionStorage.clear(); location.href = "index.html"; }
+    </script>
+</body>
+</html>

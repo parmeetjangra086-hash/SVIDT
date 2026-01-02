@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SVIST | Master Admin Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --primary: #ff6b00; --dark-blue: #0f172a; --bg: #f8fafc; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        body { background: var(--bg); display: flex; min-height: 100vh; }
+
+        /* Sidebar Styling */
+        .sidebar { width: 260px; background: var(--dark-blue); color: white; padding: 30px; position: fixed; height: 100vh; }
+        .sidebar-logo { font-size: 1.5rem; font-weight: 800; margin-bottom: 40px; color: white; text-transform: uppercase; }
+        .nav-link { display: flex; align-items: center; padding: 15px; color: #94a3b8; text-decoration: none; border-radius: 12px; margin-bottom: 10px; transition: 0.3s; cursor: pointer; }
+        .nav-link.active { background: var(--primary); color: white; }
+        .nav-link i { margin-right: 12px; width: 20px; }
+
+        /* Main Content */
+        .main { margin-left: 260px; width: 100%; padding: 40px; }
+        
+        /* Stats Cards */
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; margin-bottom: 40px; }
+        .stat-card { background: white; padding: 25px; border-radius: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-bottom: 5px solid var(--primary); }
+        .stat-card h3 { font-size: 0.85rem; color: #64748b; text-transform: uppercase; margin-bottom: 10px; letter-spacing: 1px; }
+        .stat-card p { font-size: 2rem; font-weight: 800; color: #1e293b; }
+
+        /* Table & Section Container */
+        .table-container { background: white; padding: 30px; border-radius: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        .section-title { font-weight: 800; font-size: 1.5rem; color: #1e293b; }
+        
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 15px; color: #64748b; font-size: 0.85rem; text-transform: uppercase; border-bottom: 2px solid #f1f5f9; }
+        td { padding: 18px 15px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+        
+        .student-name { font-weight: 700; color: #1e293b; }
+        .screenshot-img { width: 45px; height: 45px; border-radius: 10px; cursor: pointer; object-fit: cover; border: 1px solid #e2e8f0; }
+        
+        /* Buttons */
+        .btn { border: none; padding: 10px 20px; border-radius: 10px; font-weight: 700; cursor: pointer; transition: 0.3s; font-size: 0.85rem; }
+        .btn-approve { background: #22c55e; color: white; }
+        .btn-add { background: var(--primary); color: white; }
+        
+        /* Modal Style */
+        #batch-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 2000; justify-content: center; align-items: center; }
+        .modal-box { background: white; padding: 35px; border-radius: 24px; width: 100%; max-width: 450px; }
+        .modal-box h3 { margin-bottom: 20px; font-weight: 800; }
+        .modal-box input { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #e2e8f0; border-radius: 10px; outline: none; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-logo">SVIST<span style="color:var(--primary)">.</span></div>
+        <div class="nav-link active" id="req-link" onclick="toggleSection('requests')">
+            <i class="fa-solid fa-bell"></i> REQUESTS
+        </div>
+        <div class="nav-link" id="batch-link" onclick="toggleSection('batches')">
+            <i class="fa-solid fa-layer-group"></i> BATCHES
+        </div>
+        <div class="nav-link" onclick="location.reload()">
+            <i class="fa-solid fa-rotate"></i> REFRESH
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Live Batches</h3>
+                <p id="count-batches">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>Total Students</h3>
+                <p id="count-students">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>Pending Requests</h3>
+                <p id="count-requests">0</p>
+            </div>
+        </div>
+
+        <div id="requests-section" class="table-container">
+            <div class="section-header">
+                <h2 class="section-title">Payment Requests</h2>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Batch Name</th>
+                        <th>Screenshot</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="request-list"></tbody>
+            </table>
+        </div>
+
+        <div id="batches-section" class="table-container" style="display:none;">
+            <div class="section-header">
+                <h2 class="section-title">Manage Batches</h2>
+                <button class="btn btn-add" onclick="openModal()">+ CREATE NEW BATCH</button>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Preview</th>
+                        <th>Batch Name</th>
+                        <th>Price</th>
+                        <th>UPI ID</th>
+                    </tr>
+                </thead>
+                <tbody id="admin-batch-list"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="batch-modal">
+        <div class="modal-box">
+            <h3>Add New Batch</h3>
+            <input type="text" id="new-batch-name" placeholder="Enter Batch Name (e.g. SSC GD 2026)">
+            <input type="number" id="new-batch-price" placeholder="Enter Price (e.g. 499)">
+            <input type="text" id="new-batch-upi" placeholder="Enter Admin UPI ID">
+            <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 5px;">Select Batch Banner Image:</p>
+            <input type="file" id="new-batch-image" accept="image/*">
+            <button class="btn btn-add" style="width: 100%; padding: 15px;" onclick="saveBatch()">SAVE BATCH</button>
+            <button onclick="closeModal()" style="width:100%; background:none; border:none; margin-top:15px; color:gray; cursor:pointer;">Cancel</button>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+
+    <script>
+        const firebaseConfig = { 
+            apiKey: "AIzaSyAtEfSEGXmgY5JdcKDuCAxSI4GnEsla39Q", 
+            authDomain: "mypremiumedtech-86e95.firebaseapp.com", 
+            projectId: "mypremiumedtech-86e95" 
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // Section Toggle Logic
+        function toggleSection(sec) {
+            document.getElementById('requests-section').style.display = sec === 'requests' ? 'block' : 'none';
+            document.getElementById('batches-section').style.display = sec === 'batches' ? 'block' : 'none';
+            document.getElementById('req-link').classList.toggle('active', sec === 'requests');
+            document.getElementById('batch-link').classList.toggle('active', sec === 'batches');
+            if(sec === 'batches') loadBatchesTable();
+        }
+
+        // Load Global Stats
+        function loadStats() {
+            db.collection("batches").get().then(s => document.getElementById('count-batches').innerText = s.size);
+            db.collection("students").get().then(s => document.getElementById('count-students').innerText = s.size);
+            db.collection("course_requests").where("status", "==", "pending").onSnapshot(snap => {
+                document.getElementById('count-requests').innerText = snap.size;
+            });
+        }
+
+        // Load Pending Requests
+        function loadRequests() {
+            db.collection("course_requests").where("status", "==", "pending").onSnapshot(snap => {
+                const list = document.getElementById('request-list');
+                list.innerHTML = '';
+                snap.forEach(doc => {
+                    const data = doc.data();
+                    list.innerHTML += `
+                        <tr>
+                            <td class="student-name">${data.studentName}</td>
+                            <td>${data.batchName}</td>
+                            <td><img src="${data.screenshot}" class="screenshot-img" onclick="window.open(this.src)"></td>
+                            <td><button class="btn btn-approve" onclick="approve('${doc.id}','${data.studentName}','${data.batchName}')">APPROVE</button></td>
+                        </tr>`;
+                });
+            });
+        }
+
+        // Save Batch to Firestore
+        function saveBatch() {
+            const name = document.getElementById('new-batch-name').value;
+            const price = document.getElementById('new-batch-price').value;
+            const upi = document.getElementById('new-batch-upi').value;
+            const file = document.getElementById('new-batch-image').files[0];
+
+            if(!name || !price || !file) return alert("Please fill all fields!");
+
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = () => {
+                db.collection("batches").add({
+                    batchName: name,
+                    price: price,
+                    upiId: upi,
+                    image: reader.result
+                }).then(() => {
+                    alert("Batch successfully created!");
+                    closeModal();
+                    loadStats();
+                    loadBatchesTable();
+                });
+            };
+        }
+
+        // Load Batches in Table
+        function loadBatchesTable() {
+            db.collection("batches").get().then(snap => {
+                const list = document.getElementById('admin-batch-list');
+                list.innerHTML = '';
+                snap.forEach(doc => {
+                    const b = doc.data();
+                    list.innerHTML += `
+                        <tr>
+                            <td><img src="${b.image}" width="50" height="40" style="object-fit:cover; border-radius:5px;"></td>
+                            <td style="font-weight:700;">${b.batchName}</td>
+                            <td>₹${b.price}</td>
+                            <td>${b.upiId}</td>
+                        </tr>`;
+                });
+            });
+        }
+
+        // Approval Logic
+        function approve(id, sName, bName) {
+            if(confirm(`Unlock course for ${sName}?`)) {
+                db.collection("enrollments").add({ studentName: sName, batchName: bName }).then(() => {
+                    db.collection("course_requests").doc(id).update({ status: "approved" });
+                    alert("Student Approved!");
+                });
+            }
+        }
+
+        function openModal() { document.getElementById('batch-modal').style.display = 'flex'; }
+        function closeModal() { document.getElementById('batch-modal').style.display = 'none'; }
+
+        loadStats();
+        loadRequests();
+    </script>
+</body>
+</html>
